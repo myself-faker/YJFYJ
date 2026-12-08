@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>逸剑风云决 · 树状时间线（主线 / 支线 / 分叉 / 入队 / 道具）</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+:root{
+  --ink:#1d1a16;
+  --ink2:#48413a;
+  --ink3:#817668;
+  --line:#e4dac7;
+  --line2:#cfc3aa;
+  --paper:#f5f1e7;
+  --paper2:#fffdf7;
+
+  --c-main:#22303a;
+  --c-side:#4f7a4a;
+  --c-opt:#8b8069;
+  --c-fork:#b03a26;
+  --c-join:#2b6d99;
+  --c-item:#a67a15;
+  --c-dead:#c92e22;
+  --c-end:#6b4b8a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  font-size:13px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+/* ================= 顶部 ================= */
+header.top{
+  flex:none;
+  background:linear-gradient(160deg,#1d2428 0%,#2b3338 52%,#171c20 100%);
+  color:#f2ecdd;
+  padding:16px 0 13px;
+  position:relative;
+  overflow:hidden;
+}
+header.top::after{
+  content:"";
+  position:absolute;inset:0;
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,transparent 1px 6px);
+  pointer-events:none;
+}
+.h-inner{width:100%;
+  max-width:1680px;margin:0 auto;padding:0 22px;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:20px;
+  position:relative;z-index:2;flex-wrap:wrap;
+}
+h1{
+  font-family:"Noto Serif SC",serif;
+  font-size:21px;font-weight:900;letter-spacing:.09em;line-height:1.2;
+}
+h1 small{
+  display:block;font-size:9.5px;letter-spacing:.3em;color:#9ea296;
+  margin-top:6px;font-weight:400;
+}
+.h-meta{text-align:right;font-size:10.5px;color:#a4a89c;line-height:1.75;letter-spacing:.03em}
+.h-top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;width:100%}
+.tagrow{display:flex;gap:6px;justify-content:flex-end;margin-top:5px}
+.pill{
+  border:1px solid rgba(240,230,205,.26);color:#ddd4be;
+  font-size:10px;letter-spacing:.1em;padding:1px 8px;border-radius:2px;
+}
+.pill.r{border-color:rgba(201,46,34,.6);color:#eda295}
+
+/* ================= 工具条 ================= */
+.controls{
+  flex:none;
+  background:rgba(255,253,247,.94);
+  border-bottom:1px solid var(--line2);
+  box-shadow:0 1px 8px rgba(70,56,38,.05);
+  position:relative;z-index:20;
+}
+.wrapc{
+  max-width:1680px;margin:0 auto;padding:8px 22px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.filters{display:flex;gap:5px;flex-wrap:wrap}
+.chip{
+  font-size:11.5px;letter-spacing:.04em;font-family:inherit;
+  border:1px solid var(--line2);background:transparent;color:var(--ink2);
+  padding:4px 10px;border-radius:20px;cursor:pointer;transition:.15s;white-space:nowrap;
+}
+.chip:hover{background:#fff;border-color:var(--ink3)}
+.chip.on{background:var(--ink);color:#f7f3e9;border-color:var(--ink)}
+.chip.on.f-main{background:var(--c-main);border-color:var(--c-main)}
+.chip.on.f-side{background:var(--c-side);border-color:var(--c-side)}
+.chip.on.f-fork{background:var(--c-fork);border-color:var(--c-fork)}
+.chip.on.f-join{background:var(--c-join);border-color:var(--c-join)}
+.chip.on.f-item{background:var(--c-item);border-color:var(--c-item)}
+.chip.on.f-dead{background:var(--c-dead);border-color:var(--c-dead)}
+.spacer{flex:1}
+.searchbox{
+  display:flex;align-items:center;gap:6px;
+  border:1px solid var(--line2);background:#fff;
+  padding:4px 9px;border-radius:20px;min-width:180px;
+}
+.searchbox input{
+  border:0;outline:0;font-family:inherit;font-size:12px;width:100%;
+  color:var(--ink);background:transparent;
+}
+.searchbox svg{width:12px;height:12px;fill:var(--ink3);flex:none}
+.btn-mini{
+  font-size:11.5px;border:1px solid var(--line2);background:#fff;
+  padding:4px 10px;border-radius:20px;cursor:pointer;font-family:inherit;color:var(--ink2);
+}
+.btn-mini:hover{border-color:var(--ink3);color:var(--ink)}
+
+/* ================= 主区域 ================= */
+.wrap{flex:1;min-height:0;display:flex}
+.main{flex:1;min-height:0;display:flex;width:100%}
+
+nav.side{
+  flex:0 0 150px;
+  overflow:auto;
+  padding:12px 6px 12px 14px;
+  border-right:1px solid var(--line);
+  background:#faf7ef;
+  font-size:11.5px;
+}
+nav.side a{
+  display:block;padding:5px 8px;color:var(--ink3);text-decoration:none;
+  border-left:2px solid transparent;margin-left:-2px;border-radius:0 3px 3px 0;
+  line-height:1.35;transition:.13s;
+}
+nav.side a:hover{color:var(--ink);background:#f1ebdc}
+nav.side a.active{color:var(--c-main);border-left-color:var(--c-main);font-weight:700;background:#efe9da}
+nav.side a b{display:block;font-size:9px;letter-spacing:.14em;color:#b0a58e;font-weight:500;font-family:"Noto Serif SC",serif}
+
+.main > div:last-child{
+  flex:1;min-width:0;min-height:0;
+  padding:12px 18px 10px;
+  display:flex;flex-direction:column;
+}
+
+/* ================= 画布 ================= */
+.viewport{
+  position:relative;
+  flex:1;
+  min-height:0;
+  border:1px solid var(--line2);
+  border-radius:11px;
+  overflow:hidden;
+  cursor:grab;
+  background:
+    radial-gradient(circle at 16% 8%,rgba(255,255,255,.9),transparent 55%),
+    radial-gradient(circle at 88% 92%,rgba(243,235,218,.95),transparent 60%),
+    var(--paper2);
+  box-shadow:inset 0 1px 3px rgba(120,100,70,.06);
+}
+.viewport::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(rgba(158,143,113,.28) 1px,transparent 1px);
+  background-size:24px 24px;
+}
+.viewport.grabbing{cursor:grabbing}
+
+.canvas{
+  position:absolute;left:0;top:0;
+  transform-origin:0 0;
+  will-change:transform;
+}
+svg.links{
+  position:absolute;left:0;top:0;
+  width:8px;height:8px;
+  overflow:visible;
+  pointer-events:none;
+}
+svg.links path{fill:none;stroke-width:1.6;stroke-linecap:round;opacity:.62}
+svg.links path.on{opacity:1;stroke-width:2.4}
+
+/* ================= 树结构 ================= */
+.tree-root{position:relative}
+.tree-root ul{
+  list-style:none;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  padding-left:66px;
+}
+.tree-root > ul{padding-left:0}
+.spine{display:flex;flex-direction:row;align-items:flex-start;gap:0;padding:6px 0 30px}
+.blk{display:flex;flex-direction:column;flex:none;position:relative}
+.blk > ul{padding-left:0}
+.blk:not(:first-child) > ul{margin-top:23px}
+.spine-cap{
+  font-family:"Noto Serif SC",serif;font-size:11px;letter-spacing:.08em;
+  color:var(--ink3);margin:0 0 8px 2px;max-width:300px;line-height:1.4;
+}
+.sep{
+  flex:none;width:70px;position:relative;height:1px;
+  margin-top:53px;display:flex;align-items:center;pointer-events:none;
+}
+.sep i{
+  display:block;flex:1;height:1px;
+  background:repeating-linear-gradient(90deg,var(--line2) 0 4px,transparent 4px 8px);
+}
+.sep b{
+  font-size:12px;color:var(--ink3);font-weight:400;line-height:1;
+  margin-left:-2px;margin-top:-1px;
+}
+.tree-root li{
+  display:flex;
+  align-items:flex-start;
+  position:relative;
+}
+.tree-root > ul > li > .node{margin-top:0}
+.tree-root li > ul{
+  padding-top:0;
+}
+.tree-root li > .node{
+  margin-top:2px;
+}
+li.collapsed > ul{display:none}
+li.collapsed > .node .tgl{
+  background:var(--accent);
+  color:#fff;
+  border-color:var(--accent);
+}
+
+/* ================= 节点卡片 ================= */
+.node{
+  position:relative;
+  flex:0 0 auto;
+  width:254px;
+  padding:8px 12px 9px 14px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:9px;
+  box-shadow:0 1px 2px rgba(70,56,36,.05),0 10px 22px -17px rgba(70,56,36,.5);
+  cursor:pointer;
+  transition:box-shadow .18s,transform .18s,border-color .18s;
+  --accent:var(--line2);
+  user-select:none;
+}
+.node::before{
+  content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;
+  border-radius:0 3px 3px 0;background:var(--accent);
+}
+.node:hover{
+  border-color:var(--line2);
+  box-shadow:0 3px 8px rgba(70,56,36,.09),0 16px 30px -20px rgba(70,56,36,.7);
+  transform:translateY(-1px);
+}
+.n-head{display:flex;align-items:flex-start;gap:7px}
+.ico{
+  flex:none;font-family:"Noto Serif SC",serif;
+  font-size:9.5px;font-weight:700;line-height:1.5;
+  color:#fff;background:var(--accent);
+  border-radius:3px;padding:0 5px;margin-top:2px;
+}
+.ttl{
+  font-size:12.5px;font-weight:700;line-height:1.45;color:var(--ink);
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.meta{
+  font-size:10.5px;color:var(--ink3);margin-top:3px;line-height:1.45;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.desc{
+  font-size:10.8px;color:var(--ink2);margin-top:5px;line-height:1.55;opacity:.9;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.desc em{font-style:normal;color:var(--c-dead);font-weight:700}
+.desc b{color:var(--ink);font-weight:700}
+
+/* 类型色 */
+.node.t-main{--accent:var(--c-main)}
+.node.t-side{--accent:var(--c-side)}
+.node.t-opt{--accent:var(--c-opt);border-style:dashed;background:#fdfbf3}
+.node.t-fork{--accent:var(--c-fork);background:#fffaf8}
+.node.t-join{--accent:var(--c-join);background:#f8fbfd}
+.node.t-item{--accent:var(--c-item);background:#fffcf2}
+.node.t-dead{--accent:var(--c-dead);background:#fdf6f4}
+.node.t-end{--accent:var(--c-end);background:#fbf8fd}
+.node.t-note{--accent:#b6ab94;background:#faf8f2;border-style:dashed}
+.node.t-note .ttl{font-weight:500;font-size:11.8px;color:var(--ink2)}
+
+.node.t-fork .ttl{color:#8d2c1c}
+.node.t-dead{box-shadow:0 0 0 1px rgba(201,46,34,.14),0 10px 22px -17px rgba(201,46,34,.6)}
+.node.t-dead .ttl{color:#a3241a}
+
+/* 阶段节点 */
+.node.t-stage{
+  width:296px;
+  padding:11px 15px 12px 16px;
+  border:0;
+  background:linear-gradient(142deg,#20282d 0%,#39434a 62%,#2a3238 100%);
+  color:#f6efe0;
+  box-shadow:0 16px 32px -20px rgba(18,14,8,.85),0 2px 4px rgba(18,14,8,.18);
+}
+.node.t-stage::before{background:rgba(235,220,192,.5);left:0;top:12px;bottom:12px;width:3px}
+.node.t-stage .n-head{align-items:center;gap:11px}
+.node.t-stage .stage-no{
+  flex:none;font-family:"Noto Serif SC",serif;
+  font-size:21px;font-weight:900;line-height:1;color:#e8dcc2;letter-spacing:0;
+}
+.node.t-stage .stage-body{min-width:0}
+.node.t-stage .stage-ttl{
+  font-family:"Noto Serif SC",serif;
+  font-size:14px;font-weight:700;line-height:1.35;color:#fbf6e7;letter-spacing:.02em;
+}
+.node.t-stage .stage-meta{font-size:10px;color:#a6a698;margin-top:3px;line-height:1.4}
+.node.t-stage.key{
+  background:linear-gradient(142deg,#5a201a 0%,#8d2c1c 62%,#6f2317 100%);
+}
+.node.t-stage.key .stage-no{color:#f2d9b8}
+
+/* 折叠标记 */
+.tgl{
+  position:absolute;right:-9px;top:50%;margin-top:-9px;
+  width:18px;height:18px;border-radius:50%;
+  background:#fff;border:1px solid var(--line2);color:var(--ink3);
+  font-size:9px;font-weight:700;display:grid;place-items:center;
+  box-shadow:0 1px 3px rgba(60,45,25,.16);
+  transition:.15s;
+}
+.node:hover .tgl{border-color:var(--accent);color:var(--accent)}
+
+/* 搜索 / 筛选态 */
+.node.dim{opacity:.15;filter:grayscale(1)}
+mark{background:#ffe6a3;color:inherit;border-radius:2px;padding:0 1px}
+
+/* ================= 悬浮控件 ================= */
+.legend{
+  position:absolute;left:14px;bottom:12px;z-index:8;
+  display:flex;gap:11px;flex-wrap:wrap;align-items:center;
+  background:rgba(255,253,247,.9);
+  border:1px solid var(--line);border-radius:9px;
+  padding:6px 11px;font-size:10px;color:var(--ink2);
+  max-width:calc(100% - 28px);
+  backdrop-filter:blur(6px);
+  pointer-events:none;
+}
+.legend b{font-weight:700;letter-spacing:.1em;color:var(--ink);margin-right:2px}
+.lg{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.lg i{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.lg i.d{transform:rotate(45deg);border-radius:1px}
+
+.zoomctl{
+  position:absolute;right:13px;top:12px;z-index:8;
+  display:flex;flex-direction:column;gap:1px;
+  background:rgba(255,253,247,.92);
+  border:1px solid var(--line);border-radius:9px;overflow:hidden;
+  box-shadow:0 6px 18px -12px rgba(50,40,25,.6);
+}
+.zoomctl button{
+  width:33px;height:31px;border:0;background:transparent;cursor:pointer;
+  font-size:14px;color:var(--ink2);font-family:inherit;line-height:1;
+}
+.zoomctl button:hover{background:#f2ecde;color:var(--ink)}
+
+.hint{
+  position:absolute;right:14px;bottom:13px;z-index:8;
+  font-size:9.5px;color:#aaa08a;letter-spacing:.06em;
+}
+
+footer.bot{
+  flex:none;
+  margin-top:8px;
+  font-size:9.5px;color:#a89d88;line-height:1.55;letter-spacing:.02em;
+}
+
+#backtop{display:none}
+
+@media (max-width:1100px){
+  nav.side{display:none}
+  .node{width:232px}
+  .node.t-stage{width:262px}
+  h1{font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="h-inner">
+    <div class="h-top">
+      <h1>逸剑风云决 · 树状时间线
+        <small>MAIN · SIDE · BRANCH · RECRUIT · ITEM</small>
+      </h1>
+      <div class="h-meta">
+        原作 ＋ 武家旧事 / 碧海仙踪<br>
+        点击节点可折叠 ｜ 顶部可筛选与搜索<br>
+        <div class="tagrow">
+          <span class="pill">主线为干</span>
+          <span class="pill">支线为枝</span>
+          <span class="pill r">红点＝不可逆</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="wrapc">
+    <div class="filters">
+      <button class="chip on" data-f="all">全部</button>
+      <button class="chip f-main" data-f="main">主线</button>
+      <button class="chip f-side" data-f="side">支线</button>
+      <button class="chip f-fork" data-f="fork">分叉</button>
+      <button class="chip f-join" data-f="join">入队</button>
+      <button class="chip f-item" data-f="item">道具</button>
+      <button class="chip f-dead" data-f="dead">死线</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="searchbox">
+      <svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 105.29 14.03l5.34 5.34 1.41-1.41-5.34-5.34A8 8 0 0010 2zm0 2a6 6 0 110 12 6 6 0 010-12z"/></svg>
+      <input id="q" type="search" placeholder="搜任务 / 人物 / 道具">
+    </div>
+    <button class="btn-mini" id="expandAll">展开全部</button>
+    <button class="btn-mini" id="collapseAll">收起全部</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="main">
+    <nav class="side" id="sidenav"></nav>
+    <div>
+<div class="viewport" id="viewport">
+        <div class="canvas" id="canvas">
+          <svg class="links" id="links"></svg>
+          <div class="tree-root" id="tree"></div>
+        </div>
+
+        <div class="legend">
+          <b>图例</b>
+          <span class="lg"><i style="background:var(--c-main)"></i>主线</span>
+          <span class="lg"><i style="background:var(--c-side)"></i>必做支线</span>
+          <span class="lg"><i style="background:var(--c-opt)"></i>顺路可做</span>
+          <span class="lg"><i class="d" style="background:var(--c-fork)"></i>分叉点</span>
+          <span class="lg"><i style="background:var(--c-join)"></i>入队</span>
+          <span class="lg"><i style="background:var(--c-item)"></i>道具</span>
+          <span class="lg"><i style="background:var(--c-dead)"></i>死线</span>
+          <span class="lg"><i style="background:var(--c-end)"></i>结局</span>
+        </div>
+
+        <div class="zoomctl">
+          <button id="zin" title="放大">＋</button>
+          <button id="zout" title="缩小">－</button>
+          <button id="zfit" title="适应窗口">⤢</button>
+          <button id="zreset" title="回到起点">⟲</button>
+        </div>
+
+        <div class="hint">拖动平移 · 滚轮缩放 · 点节点折叠子树</div>
+      </div>
+
+      <footer class="bot">
+        好感阈值与秘籍名称在不同版本/难度下可能有小幅差异，以游戏内提示为准。<br>
+        结构说明：主线为树干，支线挂在"可做的最早阶段"，分叉点以其导致的不同结果为子节点，道具挂在获取它所在的那条线上。
+      </footer>
+    </div>
+  </div>
+</div>
+
+<button class="backtop" id="backtop">↑</button>
+
+<script>
+/* =========================================================
+   树数据
+   t: main 主线 / side 必做支线 / opt 顺路 / fork 分叉
+      join 入队 / item 道具 / dead 死线 / note 备注 / stage 阶段 / end 结局
+   ========================================================= */
+const TREE = {
+  t:'stage', key:'root', no:'◆', ttl:'葬龙谷之变（开局）', meta:'一切从这里开始',
+  kids:[
+
+  /* ================== A ================== */
+  {
+    t:'stage', key:'A', no:'A', ttl:'序章 → 拜师武当', meta:'可入队 7 人｜整局最宽松的"顺手期"',
+    kids:[
+      { t:'main', ttl:'主线链：葬龙谷 → 初入梧桐村 → 解毒之物（药材/酒）→ 山洞大战 → 洛村寻人 → 莲湖会晤 → 狂风寨救人 → 重回碗子山 → 武当求助 → 拜师',
+        desc:'江大哥之死是本段情绪核心。此段自由度最高，建议把能拿的队友与道具一次做干净。',
+        kids:[
+          { t:'fork', ttl:'莲湖会晤（莲心湖中央）', meta:'拜师武当后永久不再触发',
+            desc:'打完水匪后顺路去莲心湖中央。不影响主线，但影响一个成就。',
+            kids:[
+              { t:'item', ttl:'触发 → 拿到对应成就' },
+              { t:'dead', ttl:'错过 → 成就不完整（主线无影响）' }
+            ]},
+          { t:'fork', ttl:'拜师叩问：赞同 / 不赞同清虚',
+            desc:'只影响清霄一线的好感与后期"继承武当"相关台词，非致命分叉。',
+            kids:[
+              { t:'note', ttl:'两种都能通关；想走武当掌门线建议保持正面印象' }
+            ]}
+        ]},
+
+      { t:'side', ttl:'卫霍线（教程队友，最容易被主线挤掉）',
+        desc:'从梧桐村教程开始，主线【解毒之物-高粱酒】后正式解锁。',
+        kids:[
+          { t:'join', ttl:'卫霍入队', meta:'教程自动' },
+          { t:'fork', ttl:'好感 60 → 野猪林 → 莲心湖 → 回村报告',
+            kids:[
+              { t:'item', ttl:'黑风刀法 / 镇山心法' },
+              { t:'item', ttl:'铁木 ×3', meta:'野猪林砍树，后面卫霍支线必需，务必顺手砍' }
+            ]},
+          { t:'fork', ttl:'出村再触发 → 阎浮镇武馆求学被拒 → 打赢馆主 → 檀林',
+            kids:[ { t:'item', ttl:'慈航普渡杖（暗金棍法）/ 蟠龙绕柱 / 经脉点' } ]},
+          { t:'note', ttl:'终章少林剑决还要带他去圆难处触发【卫霍修禅】，直接影响他的结局动画' }
+        ]},
+
+      { t:'side', ttl:'白锦线（剧情量最大的队友之一）',
+        desc:'碗子山主线结束后，白锦出现在洛村左边。',
+        kids:[
+          { t:'fork', ttl:'切磋获胜 → 是否告知天龙帮消息',
+            desc:'两个选项都给好感，但"告知"加的更多。',
+            kids:[ { t:'item', ttl:'双龙斩 / 天龙心法' }, { t:'join', ttl:'白锦（好感 60 后邀请）' } ]},
+          { t:'side', ttl:'落英林：选择"相信他"→ 助他击退丐帮',
+            kids:[ { t:'item', ttl:'醉八仙棍（金）/ 一箭双雕' } ]},
+          { t:'item', ttl:'断天崖支线奖励：《含沙射影》＋ 四品《蝮龙锥》图纸' },
+          { t:'item', ttl:'断天崖跳崖彩蛋：《瑜伽经》', meta:'身法不足会死，先存档' }
+        ]},
+
+      { t:'side', ttl:'上官虹线（拜师前可全部做完）',
+        desc:'平康城王员外【千金蝉衣】→ 碧幽林打降蛊师 → 回平康教训王员外 → 铁匠旁结识。',
+        kids:[
+          { t:'fork', ttl:'好感 40 →【画舫轻歌】（青木舫 / 竹海采竹，顺手打 3 只蝎子）',
+            kids:[ { t:'join', ttl:'上官虹入队' } ]},
+          { t:'fork', ttl:'好感 70 →【白帝剑器】白帝湖单挑青木舫主',
+            desc:'单人战，强度陡增，建议切回合制 + 提前练级。',
+            kids:[ { t:'note', ttl:'打不过可先放一放，但别拖过南疆主线' } ]}
+        ]},
+
+      { t:'side', ttl:'司马铃线（必须在上官虹线之后）',
+        kids:[
+          { t:'fork', ttl:'上官虹去青木舫时与司马铃交手 → 采特殊青竹 → 打夜猫子',
+            kids:[ { t:'item', ttl:'暴雨梨花针' } ]},
+          { t:'fork', ttl:'好感 50 → 青木舫左侧【出师考验】',
+            kids:[ { t:'join', ttl:'司马铃入队' }, { t:'item', ttl:'《太华十二剑》等（后续好感 80 线）' } ]},
+          { t:'dead', ttl:'好感 80【姑苏曼舞】必须在【南疆之行】前完成',
+            desc:'司马铃单人战，建议 6000 血以上。错过则整条线不完整。' }
+        ]},
+
+      { t:'item', ttl:'小彤的木剑', meta:'梧桐村 · 小彤家床边',
+        desc:'离开梧桐村前就拿。终章【五仙圣女】【小彤的木剑】两段剧情都要用它。',
+        kids:[ { t:'dead', ttl:'错过 → 小彤好感少 20，且两段终章剧情断掉' } ]},
+
+      { t:'opt', ttl:'顺路可做（梧桐村 / 洛村 / 清河村 / 千陵渡）',
+        desc:'与本段主线同地图，不影响任何后续，纯收益。',
+        kids:[
+          { t:'note', ttl:'清河村：李凡【酒酿鱼脍】；铁蛋娘处靠近自动触发【毒蝎夺命】' },
+          { t:'note', ttl:'洛村：郎中【采药】；下方菜地老婆婆【割麦子】、农妇【打野猪】' },
+          { t:'note', ttl:'梧桐村：裁缝【采地黄】；卫霍剧情后回村拿村长的奖励' },
+          { t:'note', ttl:'千陵渡：刘妙女【夺回布料】（奖励实为飞天夜叉面具）' },
+          { t:'item', ttl:'白虎令牌', meta:'威远镖局山洞宝箱 → 交清河村村长 → 解锁【插翅虎的来历】' }
+        ]}
+    ]
+  },
+
+  /* ================== B ================== */
+  {
+    t:'stage', key:'B', no:'B', ttl:'拜师 → 平康 → 再赴平康', meta:'孔亮 / 吕仙儿 / 陈麟熙 三条死线都在这',
+    kids:[
+      { t:'main', ttl:'主线链：清河村疑云 → 千陵凶案 → 晋升资深弟子 → 平康之行 → 冲突 → 再赴平康（选"插手"）',
+        kids:[
+          { t:'fork', ttl:'千陵凶案：莫弃离队后 继续调查 / 就此收手',
+            desc:'继续调查才会得知真相，并影响冷无情好感（+10）。',
+            kids:[ { t:'note', ttl:'想收冷无情 → 必须继续调查' } ]},
+          { t:'item', ttl:'双河村"成周"身上的菜谱与丹方', meta:'天龙暗桩完成前切磋' },
+          { t:'dead', ttl:'成周在【天龙暗桩】完成后消失，无法再切磋' }
+        ]},
+
+      { t:'side', ttl:'孔亮线【韶华轻掷】', meta:'阎浮镇右上角',
+        desc:'阎浮镇接任务 → 少林寻人 → 神鹰门来人时的两次选择。',
+        kids:[
+          { t:'fork', ttl:'两次都选"帮助孔亮"',
+            kids:[
+              { t:'item', ttl:'血河神鉴 / 神鹰指法 / 黄龙刀法' },
+              { t:'join', ttl:'孔亮入队', meta:'剧情后到谭城右上角邀请' }
+            ]},
+          { t:'fork', ttl:'选择"不帮"',
+            kids:[
+              { t:'note', ttl:'冷鹰好感 +10，之后送你《漫天花雨》' },
+              { t:'dead', ttl:'孔亮永久错过（苦水村那段额外对话也没了）' }
+            ]},
+          { t:'dead', ttl:'硬死线：必须在【主线·品剑大会】开始前完成', desc:'过了阎浮镇就直接消失，没有补救。' }
+        ]},
+
+      { t:'side', ttl:'吕仙儿线【比武招亲】', meta:'姑苏城最右擂台',
+        kids:[
+          { t:'fork', ttl:'选择帮助并战胜夜猫子 → 梧桐村对话',
+            kids:[
+              { t:'join', ttl:'吕仙儿入队' },
+              { t:'item', ttl:'武岳枪法 / 五品降魔杵图纸' }
+            ]},
+          { t:'dead', ttl:'硬死线：必须在【支线·丐帮大战 / 燕未还线】之前',
+            desc:'晚于该节点 → 夜猫子被剧情杀 → 吕仙儿永久错过，连带平阳堡、女帅胆魄、浑天梨花枪全失。' }
+        ]},
+
+      { t:'side', ttl:'铁蛋线【毒蝎夺命】→ 异种金蝎（全剧情唯一一只）',
+        desc:'清河村靠近铁蛋触发，选择是否帮解毒。',
+        kids:[
+          { t:'fork', ttl:'选择"帮" → 铁蛋临时入队 → 姑苏柳麻衣 → 竹海抓 3 只蝎子',
+            kids:[
+              { t:'note', ttl:'抓蝎子要"捕捉"不是"击杀"' },
+              { t:'item', ttl:'之后任意路线交付金蝎，回清河村都能触发铁蛋入队' }
+            ]},
+          { t:'fork', ttl:'猴儿林左上角无名岩洞 → 击杀异种金蝎 → 洞口遇娜乌（★先存档）',
+            desc:'这是全游戏最典型的一处"任务道具给谁"的分叉，四条去向。',
+            kids:[
+              { t:'fork', ttl:'交给柳麻衣（姑苏）→ 药圣线',
+                desc:'剧情与秘籍最多，一周目首选。',
+                kids:[
+                  { t:'item', ttl:'岐黄剑术 / 四关十二元经' },
+                  { t:'fork', ttl:'竹海见商葶苧 → 获得"救治一人"的承诺',
+                    kids:[ { t:'note', ttl:'承诺优先给莫离师兄（有成就）；冷无情、欧阳雪后期也能治' } ]}
+                ]},
+              { t:'fork', ttl:'交给元疆（幽云泽渡口东岸）→ 商人线',
+                kids:[ { t:'item', ttl:'2 万钱 /《截脉三式》' }, { t:'note', ttl:'想快速解锁继承可走这条' } ]},
+              { t:'fork', ttl:'洞口选"赠予"娜乌 → 娜乌线',
+                kids:[
+                  { t:'item', ttl:'彩云剑法 / 娜乌 +20' },
+                  { t:'note', ttl:'只有"赠予"才能在南疆结局拿到娜乌专属饰品【灵蝎挂坠】' }
+                ]},
+              { t:'fork', ttl:'洞口选"交换" → 娜乌线变体',
+                kids:[
+                  { t:'item', ttl:'五宝花蜜酒 ×2（+300 气血真气上限 / 100 经脉点）' },
+                  { t:'dead', ttl:'代价：永久拿不到娜乌线最终饰品' }
+                ]}
+            ]},
+          { t:'dead', ttl:'上限：晋升传功弟子（去西域）前', desc:'过了这个点整条金蝎线关闭。' }
+        ]},
+
+      { t:'side', ttl:'陈麟熙线【公子相邀】→【北山寒尸】→【平康麟子】',
+        desc:'再赴平康选"插手"后自动触发，武馆连战三人。',
+        kids:[
+          { t:'join', ttl:'陈麟熙入队（好感 60）' },
+          { t:'item', ttl:'玄冰神掌（入队即给）' },
+          { t:'fork', ttl:'北山寒尸第一个选项：好言相劝(+10) / 义正言辞(−10)',
+            kids:[ { t:'note', ttl:'这里的好感直接决定后面他是死是活' } ]},
+          { t:'fork', ttl:'回平康【平康麟子】时好感 ≥70 / <70（★关键生死分叉）',
+            desc:'这是全篇最"反直觉"的一处：好感越高他越会死。',
+            kids:[
+              { t:'fork', ttl:'好感 ≥70 → 武馆一战 · 陈麟熙死亡',
+                kids:[ { t:'item', ttl:'寒冰真气 ＋ 奔雷掌（《奔雷掌》也可向姑苏武馆师傅请教）' } ]},
+              { t:'fork', ttl:'好感 <70 → 存活',
+                kids:[ { t:'item', ttl:'寒冰真气 ＋ 通背拳' } ]}
+            ]},
+          { t:'dead', ttl:'必须在接【天龙暗桩】前做完；领了任务久拖也会消失',
+            desc:'过期后损失三本秘籍，后续剧情无法开启。' }
+        ]},
+
+      { t:'fork', ttl:'【莫问的喜好】（弟子房睡一夜触发）',
+        desc:'任务里问你大师兄喜欢什么。',
+        kids:[
+          { t:'fork', ttl:'选"棋盘" → 莫问 +20', kids:[ { t:'note', ttl:'走"一年之约"结局需要莫问 ≥80' } ]},
+          { t:'fork', ttl:'选"剑" → 莫问 +10' },
+          { t:'fork', ttl:'选"茶" → 莫问 +0' }
+        ]},
+
+      { t:'fork', ttl:'【天龙暗桩】（道通处靠近触发）',
+        desc:'问话方式决定冷无情能否入队。',
+        kids:[
+          { t:'fork', ttl:'选"迂回询问" → 最后指认"鱼贩子"',
+            kids:[ { t:'note', ttl:'冷无情好感 +10，是收他的关键一环' } ]},
+          { t:'note', ttl:'其他问法不扣好感，但少这一档' }
+        ]},
+
+      { t:'opt', ttl:'顺路可做（平康 / 姑苏 / 威远镖局）',
+        kids:[
+          { t:'note', ttl:'平康：小雨支线（第二次遇到选"哄哄她"，影响阎浮镇一段剧情）' },
+          { t:'note', ttl:'平康：王员外、客栈张生（选"以礼服人"→"听他解释"）、幻紫、李捕快' },
+          { t:'item', ttl:'九转熊蛇丸', meta:'背包有熊胆（断天涯刷怪）即可触发；带一枚回武当给道玄，多拿百花丸＋丹方' },
+          { t:'note', ttl:'姑苏：武馆叛徒 / 寒泉铸剑；城隍庙：周家纠葛' }
+        ]}
+    ]
+  },
+
+  /* ================== C ================== */
+  {
+    t:'stage', key:'C', no:'C', ttl:'雷家村 → 姑苏雨夜 → 品剑大会', meta:'一场灯会里藏着 4 个分叉',
+    kids:[
+      { t:'main', ttl:'主线链：雷家村 → 反攻前奏 → 娄赴召的归宿 → 姑苏雨夜 → 品剑大会 → 灯会',
+        kids:[
+          { t:'fork', ttl:'品剑大会初见欧阳雪',
+            kids:[
+              { t:'fork', ttl:'选"有点压抑" → 欧阳雪 +10', kids:[ { t:'note', ttl:'走欧阳雪/后宫线必选' } ]},
+              { t:'fork', ttl:'选"特别好听" → +0' }
+            ]},
+          { t:'fork', ttl:'夜晚灯会：送花灯 / 看天灯',
+            desc:'灯会里把节目全玩一遍才会触发"看天灯"。',
+            kids:[
+              { t:'item', ttl:'送花灯 +10' },
+              { t:'item', ttl:'看天灯 +20（更高）' }
+            ]},
+          { t:'fork', ttl:'莫问问你是否赞同赴关外',
+            kids:[
+              { t:'fork', ttl:'赞同 → 莫问 +10' },
+              { t:'fork', ttl:'反驳 → +0（控好感时用）' }
+            ]},
+          { t:'fork', ttl:'瑶姬临别：叫名字 / 于礼不合',
+            kids:[
+              { t:'fork', ttl:'叫名字 → 瑶姬 +10' },
+              { t:'fork', ttl:'于礼不合 → +0（控好感时用）' }
+            ]}
+        ]},
+
+      { t:'side', ttl:'叶飞线（莲心湖）', meta:'雷家村完成后、进峋谷关前',
+        kids:[
+          { t:'join', ttl:'叶飞入队' },
+          { t:'fork', ttl:'帮他打玄火教：赢 / 输',
+            kids:[
+              { t:'fork', ttl:'打赢 → 掉秘籍' },
+              { t:'fork', ttl:'打输 → 剧情照常推进，照样能入队' }
+            ]},
+          { t:'dead', ttl:'硬死线：进入峋谷关后不再出现' }
+        ]},
+
+      { t:'side', ttl:'冷无情线（桃花林）', meta:'天龙帮大战后',
+        desc:'好感来源分散在四个地方，少一个都可能卡 50。',
+        kids:[
+          { t:'item', ttl:'好感 +5：莲心湖初遇（双智）' },
+          { t:'item', ttl:'好感 +10：千陵凶案 · 继续调查' },
+          { t:'item', ttl:'好感 +10：天龙暗桩 · 迂回询问 → 鱼贩子' },
+          { t:'item', ttl:'好感 +10：完成雷家村支线' },
+          { t:'fork', ttl:'好感 ≥50 → 桃花林【诛杀覆海蛟】',
+            kids:[
+              { t:'join', ttl:'冷无情入队' },
+              { t:'note', ttl:'带他做【海寇内应】【灭门惨案真相】，几乎全篇都有他的专属对话' }
+            ]},
+          { t:'dead', ttl:'上限：晋升传功弟子前；错过 → 涤罪僧完美线基本无望' }
+        ]},
+
+      { t:'side', ttl:'霍长青线【烟霞剑客】', meta:'品剑大会结束后 · 樊城客栈',
+        kids:[
+          { t:'fork', ttl:'客栈选"去程家村" → 击退恶人谷包闵',
+            kids:[
+              { t:'item', ttl:'恶鬼杖法 / 烟霞剑法' },
+              { t:'join', ttl:'霍长青入队' }
+            ]},
+          { t:'dead', ttl:'硬死线：进入峋谷关前' }
+        ]},
+
+      { t:'item', ttl:'冷鹰玉佩', meta:'品剑大会第二天 · 洗剑池右侧石桌',
+        desc:'当天往返即可交还，+10 好感。这是冷鹰线最容易漏的一档。',
+        kids:[ { t:'dead', ttl:'错过当天 → 少 10 好感（后续甘泉苦水补一部分）' } ]},
+
+      { t:'opt', ttl:'顺路可做（姑苏灯会 / 名剑山庄）',
+        desc:'灯会内的一次性内容，全部做完才触发看天灯。',
+        kids:[
+          { t:'item', ttl:'猜谜答案：华 → 灯 → 映 → 雪' },
+          { t:'note', ttl:'穷书生【霓裳羽衣】/ 萧大爷【百味馄饨】/ 江飞鱼【街头卖艺】/ 说书人【茶摊说书】' },
+          { t:'note', ttl:'出名剑山庄走右侧出口（欧阳雪房间往下）才会触发冷鹰剧情' },
+          { t:'item', ttl:'城隍庙隐藏剑法', meta:'进庙往里走，先触发周家纠葛再回头搜' }
+        ]}
+    ]
+  },
+
+  /* ================== D ================== */
+  {
+    t:'stage', key:'D', no:'D', ttl:'峋谷风云 → 围攻不风山 → 天龙帮大战', meta:'两个"千万别"都在这段',
+    kids:[
+      { t:'main', ttl:'主线链：峋谷风云 → 秦烈之死 → 围攻不风山 → 战后余波 → 名剑探病 → 叛徒 → 天龙帮大战',
+        kids:[
+          { t:'fork', ttl:'幽云泽左上角遇霸刀秦烈',
+            kids:[
+              { t:'fork', ttl:'选"不救" → 江小彤 +20', kids:[ { t:'note', ttl:'想走小彤结局必选' } ]},
+              { t:'fork', ttl:'选"救" → +0' }
+            ]},
+          { t:'fork', ttl:'【战后余波】之后：先出城 / 直接回客栈',
+            desc:'这是全篇最容易手滑错过的一段。',
+            kids:[
+              { t:'fork', ttl:'先出城去玄火教找瑶姬 → 瑶姬 +10~20',
+                kids:[ { t:'note', ttl:'选自报家门（进战斗）或隐瞒身份，都加好感' } ]},
+              { t:'dead', ttl:'直接回客栈 → 该段瑶姬剧情永久关闭' }
+            ]},
+          { t:'fork', ttl:'万劫窟找慈石 · 遇朱九戒',
+            desc:'两波选择决定瑶姬能否 +20，以及能否进右侧秘洞。',
+            kids:[
+              { t:'fork', ttl:'第一波选"询问原委"→ 第二波选"同意"',
+                kids:[
+                  { t:'note', ttl:'帮他把双蟒打跑，剧情过后回洞口' },
+                  { t:'fork', ttl:'进右侧秘洞 → 瑶姬剧情 +20',
+                    kids:[ { t:'item', ttl:'秘洞内珍贵宝箱' } ]}
+                ]},
+              { t:'fork', ttl:'第一波"直接动手"→ 少一段剧情与好感' }
+            ]}
+        ]},
+
+      { t:'side', ttl:'白锦【塞外风光】（好感 80）', meta:'名剑探病出武当找慈石时触发',
+        desc:'全篇最著名的"去错地点就死人"。',
+        kids:[
+          { t:'fork', ttl:'出关→临昌城下方救人',
+            kids:[
+              { t:'join', ttl:'白锦存活' },
+              { t:'item', ttl:'天罗地网钉' }
+            ]},
+          { t:'fork', ttl:'去葬龙谷找传令兵',
+            kids:[
+              { t:'dead', ttl:'白锦死亡', desc:'只给《霹雳雷火弹》，而这本在霹雳门切磋汤统也能拿。' }
+            ]},
+          { t:'dead', ttl:'上限：名剑探病结束前' }
+        ]},
+
+      { t:'item', ttl:'芙蓉金瓶 / 凤凰金瓶', meta:'幽云泽商人处各买一只',
+        desc:'搭船前买，后面有用途。',
+        kids:[ { t:'note', ttl:'同场景左上是秦烈，两个选择互不影响' } ]},
+
+      { t:'opt', ttl:'顺路可做（峋谷关 / 不风山 / 黎城）',
+        kids:[
+          { t:'note', ttl:'峋谷关：陈镖头右下方珍贵宝箱；第一战后右下角"逃兵"小剧情（选放过得消息）' },
+          { t:'note', ttl:'峋谷关任务线（峋谷风云完成后才开）：筹备军费 / 筹备药材 / 赵二磊的家书 / 排查奸细' },
+          { t:'item', ttl:'遗书 · 失而复得', meta:'不风山弟子阵亡处宝箱 → 黎城骆娴；山顶宝箱赤血珊瑚 → 黎城成老' }
+        ]}
+    ]
+  },
+
+  /* ================== E ================== */
+  {
+    t:'stage', key:'E', no:'E', ttl:'三大支线窗口（南疆前）', meta:'最关键的一段｜错过就是连锁崩盘', key_:1,
+    kids:[
+      { t:'note', ttl:'窗口定义：从【围攻不风山】结束起，到【晋升执法弟子 / 南疆之行】前。' },
+      { t:'note', ttl:'其中【甘泉苦水】必须等天水祝寿（程家堡）之后才能做，其余可以早做。' },
+
+      { t:'side', ttl:'丐帮 · 伤魂调全链（又称"伤魂鸟"线）',
+        desc:'谭城门口戏台靠近自动触发，需先完成【围攻不风山】。',
+        kids:[
+          { t:'main', ttl:'任务链：伤魂调·序曲 → 玉容皓皓 → 丐帮之法 → 拨云见日 → 丐帮大战 → 出笼之鸟 → 伤魂何处' },
+          { t:'fork', ttl:'★进丐帮总舵后的路线分叉',
+            desc:'这一步选错，后面整条线的对话与奖励都会变。',
+            kids:[
+              { t:'fork', ttl:'先找左江龙做【丐帮之法】，再找李元兴 → 正路',
+                desc:'正路才能把李元兴、燕未还、荀杳杳全收，并解锁【同游西凉】。',
+                kids:[
+                  { t:'join', ttl:'李元兴入队', meta:'丐帮大战结束后回丐帮对话' },
+                  { t:'item', ttl:'镇派棒法 / 净衣派 / 睡梦罗汉棍（暗金）' }
+                ]},
+              { t:'fork', ttl:'直接找李元兴推进剧情 → 错路',
+                kids:[ { t:'dead', ttl:'剧情走向不同，队友与秘籍大量缺失' } ]}
+            ]},
+          { t:'fork', ttl:'玉容皓皓：与小二对话后看信',
+            desc:'信必须点开才算推进，不点会卡住。',
+            kids:[ { t:'note', ttl:'去蔓阴林采双生荼蘼；带商葶苧在队会多一段专属对话' } ]},
+          { t:'fork', ttl:'拨云见日：青萝山顶与燕、荀碰头',
+            kids:[ { t:'note', ttl:'先和李元兴对话进剧情，再分别和燕未还、荀杳杳对话（荀杳杳会因任务道具加好感）' } ]},
+          { t:'fork', ttl:'丐帮大战：天鸣村休整时',
+            kids:[ { t:'note', ttl:'往紫竹林方向走触发荀杳杳对话加好感，再回头找燕未还推进' } ]},
+          { t:'item', ttl:'黑白无常战后：两本秘籍 ＋ 三转洗髓丹' },
+          { t:'dead', ttl:'整条线必须在【南疆主线】前完成' }
+        ]},
+
+      { t:'side', ttl:'燕未还 / 荀杳杳 ·【幽云泽遇伏】',
+        desc:'丐帮大战结束后，带李元兴去幽云泽西岸。',
+        kids:[
+          { t:'fork', ttl:'★渡口遇伏：出手相助 / 旁观',
+            desc:'这是接霹雳门线的岔口，也是两人好感的岔口。',
+            kids:[
+              { t:'fork', ttl:'出手相助 → 帮燕未还打四恶人',
+                kids:[
+                  { t:'join', ttl:'燕未还入队', meta:'打完去蔓阴林右下触发剧情' },
+                  { t:'item', ttl:'昏鸦尽（暗金）/ 飞龙在天（红）' }
+                ]},
+              { t:'fork', ttl:'旁观 → 少一段战斗与好感' }
+            ]},
+          { t:'fork', ttl:'荀杳杳：燕未还孤身断后时 救 / 不救',
+            kids:[
+              { t:'fork', ttl:'救走燕未还',
+                kids:[
+                  { t:'note', ttl:'南疆【决战长生殿】时与燕未还作为援军登场' },
+                  { t:'join', ttl:'荀杳杳入队', meta:'决战结束后出五仙岭触发' }
+                ]},
+              { t:'fork', ttl:'不救 → 荀杳杳线断掉' }
+            ]},
+          { t:'note', ttl:'别先去茶摊找霹雳门弟子，否则会跳过多段剧情' }
+        ]},
+
+      { t:'side', ttl:'霹雳门 ·【千机万发】全链',
+        desc:'从幽云泽东岸接引弟子进入，全程锁在门内，进门前把队友和装备配好。',
+        kids:[
+          { t:'main', ttl:'任务链：千机万发 → 门内生变 → 接触厂卫 → 大宦童安 → 霹雳门余波 → 惔神秘鉴' },
+          { t:'fork', ttl:'库房调查弹丸受潮',
+            desc:'需要反复与多人对话、反复点箱子与油布堆，直到主角说"没什么好调查的了"。',
+            kids:[
+              { t:'item', ttl:'库房左上角宝箱：朽木刀法（绿）' },
+              { t:'note', ttl:'推理时找李元兴或找冷无情，会影响最后追加的一场战斗' }
+            ]},
+          { t:'fork', ttl:'接触厂卫：强闯 / 交涉',
+            kids:[
+              { t:'fork', ttl:'强闯 → 先扣娜乌 10 好感', kids:[ { t:'note', ttl:'15 回合内取胜可反加 30' } ]},
+              { t:'fork', ttl:'正常交涉 → 不掉好感' }
+            ]},
+          { t:'fork', ttl:'大宦童安：回绝 / 答应',
+            kids:[
+              { t:'fork', ttl:'回绝 → 童安与莲芯好感提升', kids:[ { t:'note', ttl:'莲芯后续入队更顺' } ]},
+              { t:'fork', ttl:'答应 → 走另一套对话' }
+            ]},
+          { t:'item', ttl:'人面蛛', meta:'宝库保卫战后向门主汤统讨要',
+            desc:'这是药圣线最关键的一件任务道具。',
+            kids:[
+              { t:'fork', ttl:'交给商葶苧 → 好感 +35',
+                kids:[ { t:'item', ttl:'九炼熊蛇丸 / 百花丸 / 八风剑法' } ]},
+              { t:'note', ttl:'带李元兴、冷无情、叶飞、白锦、燕未还在队各有专属对话与专属战斗，务必带齐' }
+            ]},
+          { t:'item', ttl:'惔神秘鉴（补全）',
+            desc:'孤山大战拿到残篇 → 先给欧阳海看 → 和童安交换 → 对话娜乌。',
+            kids:[
+              { t:'item', ttl:'锻骨上下篇', meta:'关外驼铃丘 / 龙门峡打绿色精英怪，背包点击使用可激活完整秘鉴' }
+            ]}
+        ]},
+
+      { t:'side', ttl:'甘泉苦水（冷鹰 + 涤罪僧）', meta:'必须天水祝寿（程家堡）之后',
+        desc:'全篇条件最苛刻的一条线，六个条件缺一不可。',
+        kids:[
+          { t:'main', ttl:'任务链：甘泉苦水 → 穷山据点 → 鬼鹰现踪 → 再探苦水 → 晦明朝夕 → 甘泉村庆功' },
+          { t:'fork', ttl:'★完美条件（缺一不可）',
+            kids:[
+              { t:'note', ttl:'① 冷无情、李元兴、燕未还都在队' },
+              { t:'note', ttl:'② 吕仙儿个人线（平阳堡）已完成' },
+              { t:'note', ttl:'③ 万彪好感 ≥70（送礼），让他代替兆成去死' },
+              { t:'note', ttl:'④ 求援前先去一次苦水村触发剧情' },
+              { t:'note', ttl:'⑤ 穷山据点遇妖僧后，先回苦水村 → 天水城墙上找涤罪僧 → 再回甘泉村' },
+              { t:'note', ttl:'⑥ 去一线天会和之前，先去卧秋山找到兆成' }
+            ]},
+          { t:'fork', ttl:'万彪好感 ≥70 / <70',
+            kids:[
+              { t:'fork', ttl:'≥70 → 万彪替死，兆成活', kids:[ { t:'note', ttl:'涤罪僧线完整' } ]},
+              { t:'fork', ttl:'<70 → 兆成死', kids:[ { t:'dead', ttl:'涤罪僧入队与后续剧情受影响' } ]}
+            ]},
+          { t:'join', ttl:'冷鹰入队', meta:'甘泉苦水后进神鹰门 → 拜谒殷无矜（好感 40）' },
+          { t:'join', ttl:'涤罪僧入队', meta:'少林塔林对话，好感 60（不可送礼）' },
+          { t:'item', ttl:'百鸟朝凤枪', meta:'一线天后去平阳堡' },
+          { t:'dead', ttl:'整条线必须在【南疆主线】前完成' }
+        ]},
+
+      { t:'side', ttl:'【同游西凉】', meta:'李元兴 80 ＋ 燕未还 80，西域卧秋山篝火',
+        kids:[ { t:'item', ttl:'打狗棒法 / 睡梦罗汉功（暗金）' } ]},
+
+      { t:'side', ttl:'【绮罗宴】（道微请托）', meta:'晋升执法弟子前',
+        desc:'瑶姬相关的重要支线，直接影响结局走向。',
+        kids:[
+          { t:'fork', ttl:'★西厢房的三条分支',
+            desc:'取决于队伍里带的是谁，以及和谁对话。',
+            kids:[
+              { t:'fork', ttl:'白锦 + 冷鹰在队 → 直接触发偷宝典剧情',
+                kids:[ { t:'item', ttl:'玄阳离火功' }, { t:'note', ttl:'学会后才有"瑶姬的承诺"，可选爱情' } ]},
+              { t:'fork', ttl:'两人离队 → 找瑶姬对话',
+                kids:[ { t:'item', ttl:'玄阳离火功' } ]},
+              { t:'fork', ttl:'两人离队 → 找苦老对话',
+                kids:[ { t:'item', ttl:'火云神掌（另一套奖励）' } ]}
+            ]},
+          { t:'item', ttl:'暗雷惊雷', meta:'背包使用 → 触发司马铃剧情 → 获得她的专属武器' },
+          { t:'dead', ttl:'上限：晋升执法弟子前' }
+        ]},
+
+      { t:'side', ttl:'碧海仙踪 · 八奇珍', meta:'平康城客栈旁【东海明珠】起',
+        kids:[
+          { t:'main', ttl:'任务链：东海明珠 → 打听青云主人 → 游仙群岛 → 无名岛家园 → 东海仙踪' },
+          { t:'fork', ttl:'向谁打听青云主人',
+            kids:[
+              { t:'note', ttl:'慕海棠 / 圆觉 / 清虚 三家都可以问，最后必须找慕海棠拿《凌波仙子手札》上册' }
+            ]},
+          { t:'join', ttl:'步微月入队', meta:'好感 70' },
+          { t:'item', ttl:'九州诀', meta:'仙游村夜晚限时地图' },
+          { t:'dead', ttl:'硬死线：进入南疆主线后八奇珍任务立即关闭' }
+        ]},
+
+      { t:'opt', ttl:'顺路可做（谭城 / 樊城 / 阎浮镇 / 平康 / 神鹰门）',
+        kids:[
+          { t:'note', ttl:'谭城：镇派棒法、净衣派、丐帮之法、护身灵符、拳镇三山、酒鬼乞丐（再赴平康后）' },
+          { t:'note', ttl:'阎浮镇：葛炎【玄火试炼】（品剑大会后出现）' },
+          { t:'item', ttl:'少林寺：歪僧慧达 一~四；慧达好感 40/60 分段解锁，最终曲谱可得《吐纳法》' },
+          { t:'note', ttl:'少林后殿：小高手智武 / 贪吃的智文 / 歪僧慧达' }
+        ]}
+    ]
+  },
+
+  /* ================== F ================== */
+  {
+    t:'stage', key:'F', no:'F', ttl:'天水祝寿（西域）', meta:'吕仙儿线收尾 ＋ 甘泉苦水解锁',
+    kids:[
+      { t:'main', ttl:'主线链：晋升传功弟子 → 筹备寿礼 → 四大武家 → 天水祝寿 → 女帅胆魄 → 百善未及一恶',
+        kids:[
+          { t:'fork', ttl:'★程钰的去留（百善未及一恶）',
+            desc:'全篇影响面最广的一个选择，牵动莫离、程钰黑化、掌门线。',
+            kids:[
+              { t:'fork', ttl:'送走程钰',
+                kids:[
+                  { t:'note', ttl:'老版本必须送走才能救莫离；现版本两种都能救' },
+                  { t:'note', ttl:'会影响程钰是否黑化，以及喝粥/清霄看望莫离的演出' }
+                ]},
+              { t:'fork', ttl:'赞成留下程钰',
+                kids:[
+                  { t:'note', ttl:'可保留程钰，第二天走道玄方向仍能触发救莫离' },
+                  { t:'note', ttl:'但会失去"武当掌门"判定所需的条件之一，见【结局】段' }
+                ]}
+            ]},
+          { t:'fork', ttl:'救莫离：找商葶苧 / 不找',
+            kids:[
+              { t:'fork', ttl:'去竹海找商葶苧，选"救莫离"',
+                kids:[
+                  { t:'note', ttl:'另两个选项是救冷无情、救欧阳雪；后两者后续也有剧情可治' },
+                  { t:'note', ttl:'带她入队后先去辽城治李大虎、谭城治栾琼，各拿丹药' }
+                ]},
+              { t:'fork', ttl:'不找 → 莫离线不完整' }
+            ]}
+        ]},
+
+      { t:'side', ttl:'吕仙儿 · 四大武家 / 女帅胆魄',
+        kids:[
+          { t:'fork', ttl:'平阳堡击败王天聪', kids:[ { t:'item', ttl:'韦陀棍法' } ]},
+          { t:'fork', ttl:'天水城客栈剧情', kids:[ { t:'note', ttl:'好感再 +20' } ]},
+          { t:'fork', ttl:'一线天找穆婆婆 → 关外龙门峡击败敌军',
+            kids:[
+              { t:'item', ttl:'浑天梨花枪（暗金棍法）/ 一品铁浮屠具装图纸' },
+              { t:'note', ttl:'记得回平阳堡找王道明做小支线，影响穷山求援的顺利程度' }
+            ]}
+        ]},
+
+      { t:'opt', ttl:'顺路可做（平阳堡 / 天水城 / 程家堡 / 樊城 / 恶人谷 / 苍岚村）',
+        kids:[
+          { t:'note', ttl:'平阳王家（四大武家后开）；重返平阳堡（甘泉苦水后开，给极品棍）' },
+          { t:'item', ttl:'樊城【参茸虫草汤】', meta:'天水祝寿后才可领' },
+          { t:'item', ttl:'程家堡夜晚宝箱 / 恶人谷中央房屋左下角宝箱 / 苍岚村阳六图洗髓丹' },
+          { t:'note', ttl:'回师门那晚，三清殿右侧有珍贵宝箱；论剑台反复找程钰对话教他武功' }
+        ]}
+    ]
+  },
+
+  /* ================== G ================== */
+  {
+    t:'stage', key:'G', no:'G', ttl:'南疆风云', meta:'四个分叉，每一步都在改结局',
+    kids:[
+      { t:'main', ttl:'主线链：晋升执法弟子 → 南疆之行 → 龙蛇不辨 → 无角之龙 → 兵祸之乱 → 五日战约 → 通幽暗沼 → 决战长生殿',
+        kids:[
+          { t:'fork', ttl:'凤凰洞守门人选',
+            desc:'不影响主线，只影响奖励与是否重伤。',
+            kids:[
+              { t:'fork', ttl:'欧阳雪单人守门',
+                kids:[
+                  { t:'item', ttl:'胜利 → 五转洗髓丹（多一枚）' },
+                  { t:'note', ttl:'敌方攻击很高，她可能重伤；内力 120 可自行救治，否则属性奖励减半' }
+                ]},
+              { t:'fork', ttl:'涤罪僧 + 欧阳雪一起守',
+                kids:[ { t:'note', ttl:'胜率更高，但道具与属性奖励减少' } ]}
+            ]},
+          { t:'fork', ttl:'★无角之龙：先找蓝孔雀 / 先探望再采药',
+            desc:'全篇最容易把路线锁死的一步。',
+            kids:[
+              { t:'dead', ttl:'先对话蓝孔雀 → 只能按她的方案走',
+                desc:'会漏掉野外采药、洱郡求商葶苧等大量内容。' },
+              { t:'fork', ttl:'先探望欧阳雪与顾思归 → 野外采药 → 洱郡找商葶苧',
+                kids:[
+                  { t:'note', ttl:'只采药救顾思归：顾思归 +5；求助商葶苧：+10（更高）' },
+                  { t:'note', ttl:'之后再回五仙岭对话蓝孔雀推进' }
+                ]}
+            ]},
+          { t:'fork', ttl:'顾思归 / 欧阳雪 二人择一',
+            kids:[
+              { t:'fork', ttl:'选欧阳雪 → 顾思归离队且无法再招' },
+              { t:'fork', ttl:'选顾思归 → 需十万大山玉骨莲 + 百药谷乌头血 + 愁雾林曼罗香 → 找蓝孔雀治疗',
+                kids:[ { t:'join', ttl:'顾思归留队' } ]}
+            ]},
+          { t:'fork', ttl:'兵祸之乱后：回客房 / 直接找石赫',
+            kids:[
+              { t:'fork', ttl:'直接找玉蟾使石赫 → 触发【石赫遇刺】' },
+              { t:'dead', ttl:'先回客房 → 该支线窗口关闭' }
+            ]},
+          { t:'fork', ttl:'燕未还南疆两场单人战',
+            desc:'与他的专属内功直接挂钩。',
+            kids:[
+              { t:'fork', ttl:'第一战：必须赢',
+                kids:[ { t:'item', ttl:'学会专属红内功《乘云御龙心诀》' } ]},
+              { t:'fork', ttl:'第二战：输赢都行',
+                kids:[ { t:'note', ttl:'输了才有特殊演出，四维各 +10 不变' } ]}
+            ]},
+          { t:'fork', ttl:'★决战长生殿：出手相救 / 不救',
+            desc:'白惟一的死活是段氏姐弟与天机宫线的前提。',
+            kids:[
+              { t:'fork', ttl:'出手相救 → 白惟一存活',
+                kids:[
+                  { t:'join', ttl:'段履霜 · 段朝晨', meta:'乘黄试炼（狐狸像两场）后再对话白惟一' },
+                  { t:'note', ttl:'白惟一若死，四君会一起自尽，姐弟无法入队' }
+                ]},
+              { t:'fork', ttl:'不救 → 长生殿全灭', kids:[ { t:'dead', ttl:'段氏姐弟、天机宫双活结局全部失去' } ]}
+            ]},
+          { t:'fork', ttl:'决战阵容：燕未还 / 荀杳杳 / 单人赴战',
+            kids:[
+              { t:'note', ttl:'只有上阵队友与几句台词的区别' },
+              { t:'note', ttl:'"孤身赴战"额外给洗髓丹与成就（在通幽暗沼段）' }
+            ]}
+        ]},
+
+      { t:'item', ttl:'五灵毒物（金蝎 / 人面蛛 / 通幽蜈）',
+        desc:'进五仙禁地前交给蓝孔雀（对话三次），不同路线要求的种类数不同。',
+        kids:[
+          { t:'item', ttl:'通幽蜈', meta:'碧波门左侧战斗后获得' },
+          { t:'note', ttl:'非药圣线只需交两种' }
+        ]},
+
+      { t:'join', ttl:'娜乌入队', meta:'南疆剧情后，好感随主线自然达标' },
+      { t:'join', ttl:'商葶苧入队', meta:'长生殿，好感 60（药圣线可 100，能把《药圣医典》学满）' },
+      { t:'item', ttl:'灵蝎挂坠', meta:'娜乌好感 ≥85，决战时对话获得', desc:'这是"赠予"路线的最终奖励，选"交换"就没有。' },
+
+      { t:'dead', ttl:'商葶苧 / 娜乌 / 段履霜 / 段朝晨：必须在【决战长生殿后 · 返回武当】前招',
+        desc:'回武当之后就无法再入队。' },
+
+      { t:'opt', ttl:'顺路可做（景陇 / 十万大山 / 五仙教 / 碧波门 / 长生殿）',
+        kids:[
+          { t:'item', ttl:'行凶者', meta:'姑苏城门剧情后回码头触发' },
+          { t:'item', ttl:'珍贵宝箱位', meta:'景陇右下水车旁；十万大山瀑布右侧黄树背后；碧波门最右；通幽沼入口下方石后；长生殿生殿香炉后' },
+          { t:'note', ttl:'采药选十万大山（力道+5）或百药谷（根骨+5）' }
+        ]}
+    ]
+  },
+
+  /* ================== H ================== */
+  {
+    t:'stage', key:'H', no:'H', ttl:'终章 → 决战天山', meta:'决定结局的最后一把锁',
+    kids:[
+      { t:'main', ttl:'主线链：丐帮求援 → 少林诡夜 → 少林剑决 → 天佛窟 → 武当之事 → 玉龙吟 → 英雄大会 → 重返武当 → 决战天山之巅',
+        kids:[
+          { t:'fork', ttl:'★元启心结：拿不拿断剑与心得',
+            desc:'一个不起眼的小支线，决定元启的生死。',
+            kids:[
+              { t:'fork', ttl:'少林剑决开始时，在武当弟子房书桌拿到"断剑"与"心得"，并在元启再败时掏出来',
+                kids:[
+                  { t:'note', ttl:'元启顿悟 → 后续大战中他会替李元兴挡下左江龙的偷袭' },
+                  { t:'note', ttl:'元启存活 → 解锁"武当宗师·元启活"系列结局' }
+                ]},
+              { t:'fork', ttl:'不拿 / 不掏出来',
+                kids:[ { t:'dead', ttl:'元启被天魔教唆 → 黑化 → 背刺清霄，李元兴也可能被偷袭致死' } ]}
+            ]},
+          { t:'fork', ttl:'英雄大会：对小彤 继续劝说 / 出手阻止',
+            kids:[
+              { t:'fork', ttl:'继续劝说 → 小彤 +10' },
+              { t:'fork', ttl:'出手阻止 → +0（会影响小彤结局线是否成立）' }
+            ]},
+          { t:'fork', ttl:'出天佛窟：燕未还 + 荀杳杳 战伏龙子',
+            kids:[
+              { t:'fork', ttl:'打赢 → 清霄存活' },
+              { t:'fork', ttl:'打输 → 清霄上场受伤，后续"莫离苏醒 / 当年真相"剧情断掉' }
+            ]},
+          { t:'fork', ttl:'清虚问你是否接任武当掌门：愿意 / 不愿意',
+            kids:[
+              { t:'fork', ttl:'愿意 → 掌门线', kids:[ { t:'dead', ttl:'后续不能再重建天机宫' } ]},
+              { t:'fork', ttl:'不愿意 → 非掌门线', kids:[ { t:'note', ttl:'可走归隐江湖 / 重建天机宫' } ]}
+            ]},
+          { t:'fork', ttl:'峋谷关岳父提出重建天机宫：答应 / 不答应',
+            kids:[
+              { t:'fork', ttl:'答应 → 天机宫主系列结局' },
+              { t:'fork', ttl:'不答应 → 归隐江湖' }
+            ]}
+        ]},
+
+      { t:'item', ttl:'断剑 ＋ 心得', meta:'武当弟子房书桌（少林剑决开始时）',
+        desc:'全篇最容易漏、影响最大的两件"非任务道具"。',
+        kids:[ { t:'dead', ttl:'漏拿 → 元启必黑化，直接少 4 个结局' } ]},
+
+      { t:'side', ttl:'莲芯（姑苏客栈二楼）', meta:'少林剑决期间',
+        kids:[
+          { t:'fork', ttl:'完成她的委托 → 回姑苏客栈找掌柜点菜"鱼龙舞"',
+            kids:[ { t:'join', ttl:'莲芯入队' } ]},
+          { t:'dead', ttl:'只在少林剑决期间开放，过了就没有' }
+        ]},
+
+      { t:'side', ttl:'少林剑决期间的支线群',
+        kids:[
+          { t:'item', ttl:'鱼龙混杂', meta:'少林后院找方丈圆悟、圆难触发' },
+          { t:'item', ttl:'阎浮镇凶案', meta:'入夜战斗对手随前置不同而变' },
+          { t:'item', ttl:'拜访殷无矜', meta:'影响入夜战斗是段家兄妹还是白锦+冷鹰' },
+          { t:'item', ttl:'剑上少林', meta:'少林门口肖寒光剧情' },
+          { t:'item', ttl:'调查赤鹰', meta:'知客僧处到晚上继续' },
+          { t:'note', ttl:'顺序很关键：先做哪个，决定后续入夜战是谁上场' }
+        ]},
+
+      { t:'side', ttl:'五仙圣女 / 小彤的木剑',
+        desc:'两段都要用阶段 A 拿到的那把木剑。',
+        kids:[
+          { t:'fork', ttl:'阎浮镇【五仙圣女】把木剑交给小彤',
+            kids:[
+              { t:'note', ttl:'带小彤回阎浮镇完成后，别急着走，进房间再看她一次会触发药圣对话' },
+              { t:'item', ttl:'小彤好感 +20' }
+            ]},
+          { t:'fork', ttl:'去天山前，梧桐村悬崖边（需瑶姬好感高于欧阳雪）',
+            kids:[ { t:'item', ttl:'小彤 +20，凑满 100 走金蛇之诺' } ]}
+        ]},
+
+      { t:'side', ttl:'玄火神丹 / 劝阻肖寒光 / 真武',
+        kids:[
+          { t:'item', ttl:'玄火神丹', meta:'姑苏客栈厂卫剧情后，峋谷关将军府接取' },
+          { t:'item', ttl:'真武', meta:'天剑宗剧情后回武当禁地触发' },
+          { t:'note', ttl:'玄火神丹完成后要回去找清虚复命，才计入掌门判定' }
+        ]},
+
+      { t:'item', ttl:'冰潭雪莲', meta:'峋谷关大战后 → 豫村触发 → 大地图冰潭' },
+
+      { t:'opt', ttl:'顺路可做（少林 / 天佛窟 / 玄火教 / 野林地）',
+        kids:[
+          { t:'item', ttl:'少林诡夜：后院 4 个珍贵宝箱', meta:'左侧塔林 / 中间藏经阁下 / 右后山小道边 / 后山木屋下' },
+          { t:'item', ttl:'天佛窟：一层右侧、左侧柱子背后各一个宝箱' },
+          { t:'item', ttl:'玄火教：圣火厅门口左侧、右侧祭坛下方各一个宝箱' },
+          { t:'note', ttl:'天佛窟结束回武当后，先别找道玄，先去梧桐村找江小彤' }
+        ]}
+    ]
+  },
+
+  /* ================== I 结局 ================== */
+  {
+    t:'stage', key:'I', no:'I', ttl:'结局判定树（20 个结局）', meta:'决战前务必手动存档',
+    kids:[
+      { t:'note', ttl:'旧主线 10 结局看"四女/莫问好感 + 是否掌门 + 决战输赢"；新主线 10 结局看"掌门 / 天机宫 / 元启·清霄死活"。' },
+
+      { t:'fork', ttl:'① 决战天山：赢 / 输',
+        kids:[
+          { t:'fork', ttl:'输掉决战',
+            kids:[
+              { t:'end', ttl:'血洗武林', meta:'莫问好感 <80' },
+              { t:'end', ttl:'一年之约', meta:'莫问好感 ≥80（开放结局）' }
+            ]},
+          { t:'fork', ttl:'赢下决战 → 按女主好感最高者分流',
+            desc:'判定条件是"谁最高 + 是否 ≥80"，不是绝对值。',
+            kids:[
+              { t:'fork', ttl:'欧阳雪最高',
+                kids:[
+                  { t:'end', ttl:'接任掌门', meta:'掌门线 ＋ 欧阳雪最高' },
+                  { t:'end', ttl:'浪迹天涯', meta:'非掌门 ＋ 欧阳雪最高' }
+                ]},
+              { t:'fork', ttl:'瑶姬最高',
+                kids:[
+                  { t:'end', ttl:'正邪共荣', meta:'掌门线 ＋ 瑶姬最高' },
+                  { t:'end', ttl:'归隐辽城', meta:'非掌门 ＋ 瑶姬最高' }
+                ]},
+              { t:'fork', ttl:'江小彤最高',
+                kids:[
+                  { t:'end', ttl:'金蛇之诺', meta:'掌门线 ＋ 小彤最高' },
+                  { t:'end', ttl:'重回梧桐村', meta:'非掌门 ＋ 小彤最高' }
+                ]},
+              { t:'fork', ttl:'欧阳雪 = 瑶姬，且都高于小彤',
+                kids:[ { t:'end', ttl:'红尘逍遥（花灯）', meta:'姑苏桥赏花灯的圆满结局' } ]},
+              { t:'fork', ttl:'三人都没到 70',
+                kids:[ { t:'end', ttl:'漠北孤狼', meta:'独自远走' } ]}
+            ]}
+        ]},
+
+      { t:'fork', ttl:'② 掌门判定（两把钥匙）',
+        desc:'两把钥匙必须同时拿到，且回去找清虚复命。',
+        kids:[
+          { t:'note', ttl:'钥匙一：主线【再赴平康】杀掉李员外（李天宝）' },
+          { t:'note', ttl:'钥匙二：天水祝寿回来拒绝程钰入武当（即"送走程钰"）' },
+          { t:'note', ttl:'钥匙三：完成【玄火神丹】后回头找清虚复命' },
+          { t:'dead', ttl:'缺任意一条 → 默认非掌门线' }
+        ]},
+
+      { t:'fork', ttl:'③ 天机宫线（重建天机宫）',
+        kids:[
+          { t:'note', ttl:'峋谷关岳父提出重建 → 必须答应' },
+          { t:'note', ttl:'叶飞死活：完全取决于你在南疆风云支线中是否救下白唯一' },
+          { t:'note', ttl:'商颂死活：离开南疆回武当时，队伍里是否带着商葶苧' },
+          { t:'end', ttl:'天机宫主（双活 / 单死 / 双死）' },
+          { t:'end', ttl:'归隐江湖', meta:'不答应重建' }
+        ]},
+
+      { t:'fork', ttl:'④ 元启 / 清霄死活（武当宗师四型）',
+        kids:[
+          { t:'fork', ttl:'元启',
+            kids:[
+              { t:'note', ttl:'活：拿到断剑＋心得，并在元启再败时掏出' },
+              { t:'note', ttl:'死：没拿 / 没掏' }
+            ]},
+          { t:'fork', ttl:'清霄',
+            kids:[
+              { t:'note', ttl:'活：完成阎浮镇凶案 或 完成元启心结（满足其一即可）' },
+              { t:'note', ttl:'死：燕未还+荀杳杳在出天佛窟时输给伏龙子' }
+            ]},
+          { t:'end', ttl:'武当宗师 ×4（元启活/死 × 清霄活/死）' }
+        ]},
+
+      { t:'note', ttl:'另有 武林盟主、群龙之首 两个结局可与其他结局同时获得，流程中无需专门规划。' }
+
+    ]
+  }
+
+  ]
+};
+
+/* =========================================================
+   渲染
+   ========================================================= */
+const ICON = { main:'主', side:'支', opt:'顺', fork:'叉', join:'队', item:'物', dead:'亡', note:'注', end:'终', stage:'段' };
+const LINECOLOR = { main:'#9aa1a4', side:'#89a683', opt:'#b5ab94', fork:'#d29385', join:'#8db0ca', item:'#cdae74', dead:'#de9187', end:'#b096c2', note:'#cfc6b2' };
+
+function esc(s){ return (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function strip(s){ return (s||'').replace(/<[^>]+>/g,''); }
+
+const viewport = document.getElementById('viewport');
+const canvas   = document.getElementById('canvas');
+const svg      = document.getElementById('links');
+const treeEl   = document.getElementById('tree');
+
+let zoom = 1, panX = 44, panY = 34;
+
+/* ---------------- 生成节点 ---------------- */
+function build(node, depth){
+  const t = node.t;
+  const kids = node.kids || [];
+  const hasKids = kids.length > 0;
+
+  const li = document.createElement('li');
+  li.dataset.depth = depth;
+  li.dataset.type = t;
+
+  const div = document.createElement('div');
+  div.className = 'node t-' + t + ((node.key_ || (t === 'stage' && node.key === 'E')) ? ' key' : '');
+  div.dataset.type = t;
+
+  if (t === 'stage'){
+    div.innerHTML =
+      '<div class="n-head">' +
+        '<span class="stage-no">' + esc(node.no || '') + '</span>' +
+        '<div class="stage-body">' +
+          '<div class="stage-ttl">' + esc(node.ttl) + '</div>' +
+          (node.meta ? '<div class="stage-meta">' + esc(node.meta) + '</div>' : '') +
+        '</div>' +
+      '</div>';
+  } else {
+    let h = '<div class="n-head">';
+    h += '<span class="ico">' + (ICON[t] || '·') + '</span>';
+    h += '<span class="ttl">' + esc(node.ttl) + '</span>';
+    h += '</div>';
+    if (node.meta) h += '<div class="meta">' + esc(node.meta) + '</div>';
+    if (node.desc) h += '<div class="desc">' + node.desc + '</div>';
+    div.innerHTML = h;
+  }
+
+  if (hasKids){
+    const tgl = document.createElement('span');
+    tgl.className = 'tgl';
+    div.appendChild(tgl);
+    div.title = (node.desc ? strip(node.desc) + '\n\n' : '') + '点击折叠／展开（' + kids.length + ' 项）';
+    div.addEventListener('click', () => {
+      li.classList.toggle('collapsed');
+      syncTgl(li);
+      scheduleLinks();
+    });
+  }
+
+  li.appendChild(div);
+
+  if (hasKids){
+    const ul = document.createElement('ul');
+    kids.forEach(k => ul.appendChild(build(k, depth + 1)));
+    li.appendChild(ul);
+  }
+  return li;
+}
+
+function syncTgl(li){
+  const tgl = li.querySelector(':scope > .node > .tgl');
+  if (!tgl) return;
+  const n = li.querySelectorAll(':scope > ul > li').length;
+  tgl.textContent = li.classList.contains('collapsed') ? ('+' + n) : '−';
+}
+
+/* ---------------- 渲染：阶段横向排列，支线挂在各阶段右侧 ---------------- */
+const spine = document.createElement('div');
+spine.className = 'spine';
+
+TREE.kids.forEach((kid, i) => {
+  const blk = document.createElement('div');
+  blk.className = 'blk';
+
+  if (i === 0){
+    const cap = document.createElement('div');
+    cap.className = 'spine-cap';
+    cap.innerHTML = '◆ ' + esc(TREE.ttl);
+    blk.appendChild(cap);
+  }
+
+  const ul = document.createElement('ul');
+  ul.appendChild(build(kid, 1));
+  blk.appendChild(ul);
+
+  spine.appendChild(blk);
+
+  if (i < TREE.kids.length - 1){
+    const sep = document.createElement('div');
+    sep.className = 'sep';
+    sep.innerHTML = '<i></i><b>→</b>';
+    spine.appendChild(sep);
+  }
+});
+
+treeEl.appendChild(spine);
+
+/* 默认只展开到"阶段 → 一级支线"，三层以上收起 */
+document.querySelectorAll('#tree li').forEach(li => {
+  if (+li.dataset.depth >= 3 && li.querySelector(':scope > ul')) li.classList.add('collapsed');
+});
+document.querySelectorAll('#tree li').forEach(syncTgl);
+
+/* ---------------- 曲线连线 ---------------- */
+let linkRAF = null;
+function scheduleLinks(){
+  if (linkRAF) cancelAnimationFrame(linkRAF);
+  linkRAF = requestAnimationFrame(drawLinks);
+}
+
+function drawLinks(){
+  linkRAF = null;
+  const cr = canvas.getBoundingClientRect();
+  const z = zoom || 1;
+  let d = '';
+
+  document.querySelectorAll('#tree li').forEach(li => {
+    if (li.classList.contains('collapsed')) return;
+    const ul = li.querySelector(':scope > ul');
+    if (!ul) return;
+    const pn = li.querySelector(':scope > .node');
+    if (!pn) return;
+
+    const pr = pn.getBoundingClientRect();
+    const x1 = (pr.right - cr.left) / z;
+    const y1 = (pr.top + pr.height / 2 - cr.top) / z;
+
+    for (const cli of ul.children){
+      const cn = cli.querySelector(':scope > .node');
+      if (!cn) continue;
+      const r = cn.getBoundingClientRect();
+      const x2 = (r.left - cr.left) / z;
+      const y2 = (r.top + r.height / 2 - cr.top) / z;
+      const mx = x1 + (x2 - x1) * 0.5;
+      const col = LINECOLOR[cn.dataset.type] || '#cfc6b2';
+      d += '<path d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) +
+           ' C' + mx.toFixed(1) + ' ' + y1.toFixed(1) + ', ' +
+           mx.toFixed(1) + ' ' + y2.toFixed(1) + ', ' +
+           x2.toFixed(1) + ' ' + y2.toFixed(1) + '" stroke="' + col + '"/>';
+    }
+  });
+
+  svg.innerHTML = d;
+}
+
+/* ---------------- 缩放 / 平移 ---------------- */
+function apply(){
+  canvas.style.transform = 'translate(' + panX + 'px,' + panY + 'px) scale(' + zoom + ')';
+}
+
+function setZoom(z, cx, cy){
+  const nz = Math.min(1.9, Math.max(0.26, z));
+  if (cx == null){ cx = viewport.clientWidth / 2; cy = viewport.clientHeight / 2; }
+  panX = cx - (cx - panX) * (nz / zoom);
+  panY = cy - (cy - panY) * (nz / zoom);
+  zoom = nz;
+  apply();
+  scheduleLinks();
+}
+
+function reset(){
+  zoom = 1; panX = 44; panY = 34;
+  apply();
+  scheduleLinks();
+}
+
+function fit(){
+  const vw = viewport.clientWidth, vh = viewport.clientHeight;
+  const w = treeEl.scrollWidth, h = treeEl.scrollHeight;
+  if (!w || !h) return;
+  let z = Math.min((vw - 80) / w, (vh - 60) / h, 1);
+  if (!isFinite(z) || z <= 0) z = 1;
+  zoom = Math.max(0.45, z);
+  panX = Math.max(28, (vw - w * zoom) / 2);
+  panY = 28;
+  apply();
+  scheduleLinks();
+}
+
+viewport.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = viewport.getBoundingClientRect();
+  setZoom(zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+
+let dragging = false, moved = false, sx = 0, sy = 0, spx = 0, spy = 0;
+
+viewport.addEventListener('mousedown', e => {
+  if (e.target.closest('.zoomctl')) return;
+  dragging = true; moved = false;
+  sx = e.clientX; sy = e.clientY; spx = panX; spy = panY;
+});
+
+window.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  const dx = e.clientX - sx, dy = e.clientY - sy;
+  if (!moved && Math.abs(dx) + Math.abs(dy) > 3){
+    moved = true;
+    viewport.classList.add('grabbing');
+  }
+  if (!moved) return;
+  panX = spx + dx; panY = spy + dy;
+  apply();
+  scheduleLinks();
+});
+
+window.addEventListener('mouseup', () => {
+  if (!dragging) return;
+  dragging = false;
+  viewport.classList.remove('grabbing');
+});
+
+/* 拖动之后不要误触折叠 */
+viewport.addEventListener('click', e => {
+  if (moved){
+    e.stopPropagation();
+    e.preventDefault();
+    moved = false;
+  }
+}, true);
+
+document.getElementById('zin').addEventListener('click', () => setZoom(zoom * 1.18));
+document.getElementById('zout').addEventListener('click', () => setZoom(zoom / 1.18));
+document.getElementById('zfit').addEventListener('click', fit);
+document.getElementById('zreset').addEventListener('click', reset);
+
+/* ---------------- 侧边导航 ---------------- */
+const sidenav = document.getElementById('sidenav');
+const stageNodes = [...document.querySelectorAll('#tree .node.t-stage')];
+
+stageNodes.forEach(sn => {
+  const noEl = sn.querySelector('.stage-no');
+  const ttlEl = sn.querySelector('.stage-ttl');
+  const no = noEl ? noEl.textContent.trim() : '';
+  const ttl = ttlEl ? ttlEl.textContent.trim() : '';
+  sn.id = 'stage-' + (no === '◆' ? 'root' : no);
+
+  const a = document.createElement('a');
+  a.href = 'javascript:void(0)';
+  a.innerHTML = '<b>' + esc(no) + '</b>' + esc(ttl.replace(/^[A-I]｜/, ''));
+
+  a.addEventListener('click', () => {
+    let p = sn.closest('li');
+    while (p){
+      p.classList.remove('collapsed');
+      syncTgl(p);
+      p = p.parentElement ? p.parentElement.closest('li') : null;
+    }
+    apply();
+    requestAnimationFrame(() => {
+      const v = viewport.getBoundingClientRect();
+      const r = sn.getBoundingClientRect();
+      panX += (v.left + v.width * 0.30) - (r.left + r.width / 2);
+      panY += (v.top + v.height * 0.34) - (r.top + r.height / 2);
+      apply();
+      drawLinks();
+    });
+    [...sidenav.children].forEach(x => x.classList.remove('active'));
+    a.classList.add('active');
+  });
+
+  sidenav.appendChild(a);
+});
+
+/* ---------------- 筛选 ---------------- */
+const chips = [...document.querySelectorAll('.chip')];
+let curFilter = 'all';
+
+function applyFilter(){
+  const nodes = [...document.querySelectorAll('#tree .node')];
+  if (curFilter === 'all'){
+    nodes.forEach(n => n.classList.remove('dim'));
+    return;
+  }
+  nodes.forEach(n => {
+    const hit = n.classList.contains('t-' + curFilter) ||
+                n.classList.contains('t-stage') ||
+                n.classList.contains('t-note');
+    n.classList.toggle('dim', !hit);
+  });
+}
+
+chips.forEach(c => c.addEventListener('click', () => {
+  chips.forEach(x => x.classList.remove('on'));
+  c.classList.add('on');
+  curFilter = c.dataset.f;
+  applyFilter();
+}));
+
+/* ---------------- 搜索 ---------------- */
+const q = document.getElementById('q');
+let tmr = null;
+
+function clearMarks(){
+  document.querySelectorAll('#tree mark').forEach(m => {
+    const p = m.parentNode;
+    p.replaceChild(document.createTextNode(m.textContent), m);
+    p.normalize();
+  });
+}
+
+function highlight(el, kw){
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+  const arr = [];
+  while (walker.nextNode()){
+    const n = walker.currentNode;
+    if (n.nodeValue && n.nodeValue.toLowerCase().includes(kw)) arr.push(n);
+  }
+  arr.forEach(n => {
+    const i = n.nodeValue.toLowerCase().indexOf(kw);
+    if (i < 0) return;
+    const rg = document.createRange();
+    rg.setStart(n, i);
+    rg.setEnd(n, i + kw.length);
+    const mk = document.createElement('mark');
+    try { rg.surroundContents(mk); } catch (err){}
+  });
+}
+
+if (q){
+  q.addEventListener('input', () => {
+    clearTimeout(tmr);
+    tmr = setTimeout(() => {
+      const kw = q.value.trim().toLowerCase();
+      clearMarks();
+      document.querySelectorAll('#tree .node').forEach(n => n.classList.remove('dim'));
+      if (!kw){ applyFilter(); return; }
+
+      document.querySelectorAll('#tree li').forEach(li => li.classList.remove('collapsed'));
+      document.querySelectorAll('#tree li').forEach(syncTgl);
+      apply();
+
+      const hits = [];
+      document.querySelectorAll('#tree .node').forEach(n => {
+        if (n.textContent.toLowerCase().includes(kw)) hits.push(n);
+        else n.classList.add('dim');
+      });
+      if (!hits.length) return;
+
+      hits.forEach(n => highlight(n, kw));
+      drawLinks();
+
+      const v = viewport.getBoundingClientRect();
+      const r = hits[0].getBoundingClientRect();
+      panX += (v.left + v.width * 0.34) - (r.left + r.width / 2);
+      panY += (v.top + v.height * 0.28) - (r.top + r.height / 2);
+      apply();
+      drawLinks();
+    }, 260);
+  });
+}
+
+/* ---------------- 全部展开 / 收起 ---------------- */
+document.getElementById('expandAll').addEventListener('click', () => {
+  document.querySelectorAll('#tree li').forEach(li => li.classList.remove('collapsed'));
+  document.querySelectorAll('#tree li').forEach(syncTgl);
+  apply();
+  scheduleLinks();
+});
+
+document.getElementById('collapseAll').addEventListener('click', () => {
+  document.querySelectorAll('#tree li').forEach(li => {
+    if (+li.dataset.depth >= 1 && li.querySelector(':scope > ul')) li.classList.add('collapsed');
+  });
+  document.querySelectorAll('#tree li').forEach(syncTgl);
+  apply();
+  scheduleLinks();
+});
+
+/* ---------------- 初始化 ---------------- */
+apply();
+requestAnimationFrame(() => { apply(); drawLinks(); });
+window.addEventListener('resize', () => { apply(); scheduleLinks(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => scheduleLinks());
+setTimeout(() => { apply(); drawLinks(); }, 400);
+</script>
+</body>
+</html>
