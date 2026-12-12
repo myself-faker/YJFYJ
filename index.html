@@ -75,6 +75,8 @@ h1 small{
   font-size:10px;letter-spacing:.1em;padding:1px 8px;border-radius:2px;
 }
 .pill.r{border-color:rgba(201,46,34,.6);color:#eda295}
+.pill.b{border-color:rgba(95,127,166,.7);color:#a9c2da}
+.pill.w{border-color:rgba(176,112,63,.7);color:#e3b48b}
 
 /* ================= 工具条 ================= */
 .controls{
@@ -102,6 +104,9 @@ h1 small{
 .chip.on.f-join{background:var(--c-join);border-color:var(--c-join)}
 .chip.on.f-item{background:var(--c-item);border-color:var(--c-item)}
 .chip.on.f-dead{background:var(--c-dead);border-color:var(--c-dead)}
+.chip-split{width:1px;height:16px;background:var(--line2);margin:0 3px}
+.chip.on.f-old{background:#5f7fa6;color:#fff;border-color:#5f7fa6}
+.chip.on.f-new{background:#b0703f;color:#fff;border-color:#b0703f}
 .spacer{flex:1}
 .searchbox{
   display:flex;align-items:center;gap:6px;
@@ -287,6 +292,27 @@ li.collapsed > .node .tgl{
 .node.t-dead{--accent:var(--c-dead);background:#fdf6f4}
 .node.t-end{--accent:var(--c-end);background:#fbf8fd}
 .node.t-note{--accent:#b6ab94;background:#faf8f2;border-style:dashed}
+
+/* ===== 双主线：旧线偏冷青、新线偏暖赭，共通保持原色 ===== */
+.node.lane-old{--accent:#5f7fa6;background:#f7fafd;border-color:#cfdeea}
+.node.lane-old.t-fork{background:#f2f7fc}
+.node.lane-old.t-dead{background:#f6f8fc}
+.node.lane-old .ttl{color:#3c5a7c}
+.node.lane-new{--accent:#b0703f;background:#fdf9f4;border-color:#ecdcc9}
+.node.lane-new.t-fork{background:#fdf6ee}
+.node.lane-new.t-dead{background:#fdf4ef}
+.node.lane-new .ttl{color:#8b4f22}
+.node.t-stage.lane-old{background:linear-gradient(142deg,#233b52 0%,#3d5f7e 62%,#274056 100%)}
+.node.t-stage.lane-new{background:linear-gradient(142deg,#4a2c17 0%,#8a4f24 62%,#4f2d16 100%)}
+.lane-tag{
+  position:absolute;top:8px;right:10px;z-index:3;
+  font-size:9px;line-height:1.6;letter-spacing:.08em;
+  padding:0 6px;border-radius:3px;color:#fff;font-weight:500;
+}
+.lt-common{background:rgba(255,255,255,.22);color:#f2ecdd;border:1px solid rgba(255,255,255,.28)}
+.lt-both{background:rgba(255,255,255,.22);color:#f2ecdd;border:1px solid rgba(255,255,255,.28)}
+.lt-old{background:#5f7fa6}
+.lt-new{background:#b0703f}
 .node.t-note .ttl{font-weight:500;font-size:11.8px;color:var(--ink2)}
 
 .node.t-fork .ttl{color:#8d2c1c}
@@ -394,10 +420,11 @@ footer.bot{
       </h1>
       <div class="h-meta">
         原作 ＋ 武家旧事 / 碧海仙踪<br>
-        点击节点可折叠 ｜ 顶部可筛选与搜索<br>
+        两套主线：共通 A–F → ⚑ 霹雳门分叉 → 旧线 G′ / 新线 G<br>
         <div class="tagrow">
           <span class="pill">主线为干</span>
-          <span class="pill">支线为枝</span>
+          <span class="pill b">旧线＝冷青</span>
+          <span class="pill w">新线＝暖赭</span>
           <span class="pill r">红点＝不可逆</span>
         </div>
       </div>
@@ -415,6 +442,9 @@ footer.bot{
       <button class="chip f-join" data-f="join">入队</button>
       <button class="chip f-item" data-f="item">道具</button>
       <button class="chip f-dead" data-f="dead">死线</button>
+      <span class="chip-split"></span>
+      <button class="chip f-old" data-lane="old">旧主线</button>
+      <button class="chip f-new" data-lane="new">新主线</button>
     </div>
     <div class="spacer"></div>
     <div class="searchbox">
@@ -446,6 +476,8 @@ footer.bot{
           <span class="lg"><i style="background:var(--c-item)"></i>道具</span>
           <span class="lg"><i style="background:var(--c-dead)"></i>死线</span>
           <span class="lg"><i style="background:var(--c-end)"></i>结局</span>
+          <span class="lg"><i style="background:#5f7fa6"></i>旧主线</span>
+          <span class="lg"><i style="background:#b0703f"></i>新主线</span>
         </div>
 
         <div class="zoomctl">
@@ -480,7 +512,7 @@ const TREE = {
 
   /* ================== A ================== */
   {
-    t:'stage', key:'A', no:'A', ttl:'序章 → 拜师武当', meta:'可入队 7 人｜整局最宽松的"顺手期"',
+    t:'stage', key:'A', lane:'common', no:'A', ttl:'序章 → 拜师武当', meta:'可入队 7 人｜整局最宽松的"顺手期"',
     kids:[
       { t:'main', ttl:'主线链：葬龙谷 → 初入梧桐村 → 解毒之物（药材/酒）→ 山洞大战 → 洛村寻人 → 莲湖会晤 → 狂风寨救人 → 重回碗子山 → 武当求助 → 拜师',
         desc:'江大哥之死是本段情绪核心。此段自由度最高，建议把能拿的队友与道具一次做干净。',
@@ -562,7 +594,7 @@ const TREE = {
 
   /* ================== B ================== */
   {
-    t:'stage', key:'B', no:'B', ttl:'拜师 → 平康 → 再赴平康', meta:'孔亮 / 吕仙儿 / 陈麟熙 三条死线都在这',
+    t:'stage', key:'B', lane:'common', no:'B', ttl:'拜师 → 平康 → 再赴平康', meta:'孔亮 / 吕仙儿 / 陈麟熙 三条死线都在这',
     kids:[
       { t:'main', ttl:'主线链：清河村疑云 → 千陵凶案 → 晋升资深弟子 → 平康之行 → 冲突 → 再赴平康（选"插手"）',
         kids:[
@@ -681,7 +713,7 @@ const TREE = {
 
   /* ================== C ================== */
   {
-    t:'stage', key:'C', no:'C', ttl:'雷家村 → 姑苏雨夜 → 品剑大会', meta:'一场灯会里藏着 4 个分叉',
+    t:'stage', key:'C', lane:'common', no:'C', ttl:'雷家村 → 姑苏雨夜 → 品剑大会', meta:'一场灯会里藏着 4 个分叉',
     kids:[
       { t:'main', ttl:'主线链：雷家村 → 反攻前奏 → 娄赴召的归宿 → 姑苏雨夜 → 品剑大会 → 灯会',
         kids:[
@@ -761,7 +793,7 @@ const TREE = {
 
   /* ================== D ================== */
   {
-    t:'stage', key:'D', no:'D', ttl:'峋谷风云 → 围攻不风山 → 天龙帮大战', meta:'两个"千万别"都在这段',
+    t:'stage', key:'D', lane:'common', no:'D', ttl:'峋谷风云 → 围攻不风山 → 天龙帮大战', meta:'两个"千万别"都在这段',
     kids:[
       { t:'main', ttl:'主线链：峋谷风云 → 秦烈之死 → 围攻不风山 → 战后余波 → 名剑探病 → 叛徒 → 天龙帮大战',
         kids:[
@@ -820,7 +852,7 @@ const TREE = {
 
   /* ================== E ================== */
   {
-    t:'stage', key:'E', no:'E', ttl:'三大支线窗口（南疆前）', meta:'最关键的一段｜错过就是连锁崩盘', key_:1,
+    t:'stage', key:'E', lane:'common', no:'E', ttl:'三大支线窗口（南疆前）', meta:'最关键的一段｜错过就是连锁崩盘', key_:1,
     kids:[
       { t:'note', ttl:'窗口定义：从【围攻不风山】结束起，到【晋升执法弟子 / 南疆之行】前。' },
       { t:'note', ttl:'其中【甘泉苦水】必须等天水祝寿（程家堡）之后才能做，其余可以早做。' },
@@ -979,7 +1011,7 @@ const TREE = {
 
   /* ================== F ================== */
   {
-    t:'stage', key:'F', no:'F', ttl:'天水祝寿（西域）', meta:'吕仙儿线收尾 ＋ 甘泉苦水解锁',
+    t:'stage', key:'F', lane:'common', no:'F', ttl:'天水祝寿（西域）', meta:'吕仙儿线收尾 ＋ 甘泉苦水解锁',
     kids:[
       { t:'main', ttl:'主线链：晋升传功弟子 → 筹备寿礼 → 四大武家 → 天水祝寿 → 女帅胆魄 → 百善未及一恶',
         kids:[
@@ -1029,9 +1061,107 @@ const TREE = {
     ]
   },
 
+  /* ================== 主线分叉 ================== */
+  {
+    t:'stage', key:'S', no:'⚑', lane:'both',
+    ttl:'主线分叉：霹雳门「千机万发」',
+    meta:'全场唯一的路线开关｜进门前务必存档',
+    kids:[
+      { t:'main', ttl:'分叉条件：是否进入霹雳门、把「千机万发」做完',
+        desc:'这不是对话选项，而是一条支线的完成与否——做完进新主线，没做留旧主线。',
+        kids:[
+          { t:'fork', lane:'new', ttl:'做完千机万发 → 新主线',
+            desc:'南疆风云 ＋ 烟尘回响，两条大更新线连成一体。',
+            kids:[
+              { t:'note', ttl:'南疆有长生殿、白惟一、天魔迦摩；终局多一段玉龙吟（叔叔赫连辅弼）' },
+              { t:'note', ttl:'队友个人线更完整，但瑶姬、小彤戏份被大幅削减' },
+              { t:'item', ttl:'新线专属：玄阳六合剑（长生殿白唯一全灭 ＋ 叶飞战死）、天机宫主系列图鉴' }
+            ]},
+          { t:'fork', lane:'old', ttl:'不进霹雳门 → 旧主线',
+            desc:'原版 1.0 走向，更新前的完整版本。',
+            kids:[
+              { t:'note', ttl:'旧南疆没有长生殿：后期走 少林剑决 → 英雄大会 → 武林浩劫 → 玄火不灭 → 决战天山' },
+              { t:'note', ttl:'三女主（欧阳雪 / 瑶姬 / 小彤）戏份更多，队友多是背景' },
+              { t:'item', ttl:'旧线专属：真武剑气（逃离少林击败清霄）、娑婆破狱式（击败玄离）' },
+              { t:'note', ttl:'旧线独有「武当双侠」分支：圆觉被刺后是否去追瑶姬与大师兄' }
+            ]}
+        ]},
+
+      { t:'note', ttl:'判定细节：异种金蝎拿不拿、交给谁都不影响路线，只看霹雳门这条支线做没做。' },
+      { t:'note', ttl:'进门即锁定：从霹雳门弟子处传送进去、把千机万发做完就转新线，做完无法回头。' },
+      { t:'fork', ttl:'唯一的"回退口"：南疆支线中途选放弃 / 退出',
+        desc:'中途退出后不再进入南疆风云，主线按旧线继续推进，但霹雳门那条支线也就断了。',
+        kids:[ { t:'note', ttl:'适合只想尝一口新线又不想丢旧线结局的人，但两边内容都会残缺' } ]},
+      { t:'dead', ttl:'死线：想两条都看，必须在进霹雳门前手动存档',
+        desc:'自动存档只有 30 个，霹雳门本身要 2–3 小时，来回跑一趟就能把旧档顶掉。' }
+    ]
+  },
+
+  /* ================== G′ 旧主线 ================== */
+  {
+    t:'stage', key:'G1', no:'G′', lane:'old',
+    ttl:'旧主线：旧南疆 → 英雄大会 → 武林浩劫 → 决战天山',
+    meta:'不碰霹雳门的原版走向｜线更短，女主戏份更多',
+    kids:[
+      { t:'main', ttl:'主线链：旧南疆 → 丐帮求援 → 少林诡夜 → 遏恶之行 → 晋升真武殿首座 → 少林剑决 → 英雄大会 → 武林浩劫 → 玄火不灭 → 重返武当 → 决战天山之巅',
+        desc:'旧线后期是一整套老章节，没有天佛窟、没有玉龙吟，也没有叔叔赫连辅弼。',
+        kids:[
+          { t:'note', ttl:'旧南疆没有长生殿、没有白惟一与天魔迦摩，更多是欧阳雪的主场。' },
+          { t:'fork', ttl:'少林圆觉被刺之后：去追瑶姬与大师兄 / 不去',
+            desc:'旧线独有的「武当双侠」分支，新线里不会出现。',
+            kids:[
+              { t:'note', ttl:'去追 → 开启武当双侠走向，瑶姬一线剧情保留' },
+              { t:'end', ttl:'不去 → 后续「遏恶之行」可解锁 20 结局之外的「武当双杰」' }
+            ]},
+          { t:'fork', ttl:'英雄大会：禅房前对小彤 继续劝说 / 出手阻止',
+            desc:'旧线专属章节，新线没有这一段。',
+            kids:[
+              { t:'fork', ttl:'继续劝说',
+                kids:[
+                  { t:'item', ttl:'小彤好感 +10 → 败给她后再 +20' },
+                  { t:'item', ttl:'风云诀大成：额外 +944 经脉点' }
+                ]},
+              { t:'fork', ttl:'出手阻止',
+                kids:[ { t:'note', ttl:'不加好感，其余流程不变' } ]},
+              { t:'fork', ttl:'少林小路尽头 vs 清霄',
+                kids:[ { t:'item', ttl:'真武剑气（旧线专属）＋ 泰阿剑精良图纸' } ]}
+            ]},
+          { t:'fork', ttl:'武林浩劫：峋谷关 → 葬龙谷（旧线专属章节）',
+            desc:'进葬龙谷前是最后窗口：五仙教蓝孔雀、青木舫慕海棠、威远镖局、平阳堡、神鹰门各有隐藏剧情。',
+            kids:[
+              { t:'fork', ttl:'葬龙谷：刘雄 / 无名',
+                kids:[
+                  { t:'item', ttl:'武岳枪法（刘雄）' },
+                  { t:'item', ttl:'龙骨 ×2 ＋ 七杀拳套、羊脂净瓶图纸（无名）' }
+                ]},
+              { t:'item', ttl:'恶鬼面具碎片' },
+              { t:'join', ttl:'江小彤正式入队（可切磋拿幻蛊心经 / 清风剑诀）' }
+            ]},
+          { t:'fork', ttl:'玄火不灭：暗牢救瑶姬 → 玄离',
+            desc:'瑶姬在旧线是完整主角线，新线被砍成救场角色。',
+            kids:[
+              { t:'item', ttl:'婆娑破狱式（旧线专属，击败玄离）' },
+              { t:'item', ttl:'瑶姬好感 +10' }
+            ]},
+          { t:'fork', ttl:'重返武当 → 决战天山之巅',
+            kids:[
+              { t:'fork', ttl:'江小彤的木剑：欧阳雪好感 <80 才可归还',
+                kids:[ { t:'item', ttl:'梧桐村归还木剑 → 小彤好感 +20' } ]},
+              { t:'fork', ttl:'决战天山：赢 / 输',
+                kids:[
+                  { t:'end', ttl:'赢 → 按女主好感分流旧线个人结局' },
+                  { t:'end', ttl:'输 → 血洗武林（莫问好感 <80）/ 一年之约（≥80）' }
+                ]},
+              { t:'note', ttl:'莫问好感 ≥90 才会存活' }
+            ]}
+        ]},
+      { t:'note', ttl:'旧线 10 结局：血洗武林、一年之约、接任掌门、正邪共荣、金蛇之诺、浪迹天涯、归隐辽城、重回梧桐村、漠北孤狼、红尘逍遥' }
+    ]
+  },
+
   /* ================== G ================== */
   {
-    t:'stage', key:'G', no:'G', ttl:'南疆风云', meta:'四个分叉，每一步都在改结局',
+    t:'stage', key:'G', no:'G', lane:'new', ttl:'南疆风云', meta:'四个分叉，每一步都在改结局',
     kids:[
       { t:'main', ttl:'主线链：晋升执法弟子 → 南疆之行 → 龙蛇不辨 → 无角之龙 → 兵祸之乱 → 五日战约 → 通幽暗沼 → 决战长生殿',
         kids:[
@@ -1118,10 +1248,12 @@ const TREE = {
 
   /* ================== H ================== */
   {
-    t:'stage', key:'H', no:'H', ttl:'终章 → 决战天山', meta:'决定结局的最后一把锁',
+    t:'stage', key:'H', lane:'new', no:'H', ttl:'终章 · 玉龙吟 → 结局', meta:'玉龙吟一打完就进结局，没有第二段终章',
     kids:[
-      { t:'main', ttl:'主线链：丐帮求援 → 少林诡夜 → 少林剑决 → 天佛窟 → 武当之事 → 玉龙吟 → 英雄大会 → 重返武当 → 决战天山之巅',
+      { t:'main', ttl:'主线链：少林剑决 → 天佛窟之战 → 武当之事 → 玉龙吟（峋谷关 → 天山战莫问 → 玄火教 → 葬龙谷 → 珣谷关终战·赫连辅弼）→ 结局结算',
         kids:[
+          { t:'note', ttl:'实测顺序：玉龙吟是最后一章，与赫连辅弼打完立即结算结局，之后没有"决战天山之巅"这一步。' },
+          { t:'note', ttl:'英雄大会 / 武林浩劫 / 玄火不灭 / 重返武当 / 决战天山之巅 是旧线章节，新线不出现，已归到 G′。' },
           { t:'fork', ttl:'★元启心结：拿不拿断剑与心得',
             desc:'一个不起眼的小支线，决定元启的生死。',
             kids:[
@@ -1133,25 +1265,38 @@ const TREE = {
               { t:'fork', ttl:'不拿 / 不掏出来',
                 kids:[ { t:'dead', ttl:'元启被天魔教唆 → 黑化 → 背刺清霄，李元兴也可能被偷袭致死' } ]}
             ]},
-          { t:'fork', ttl:'英雄大会：对小彤 继续劝说 / 出手阻止',
+          { t:'fork', ttl:'天佛窟之战：三处胜负会改写结局图鉴',
             kids:[
-              { t:'fork', ttl:'继续劝说 → 小彤 +10' },
-              { t:'fork', ttl:'出手阻止 → +0（会影响小彤结局线是否成立）' }
+              { t:'fork', ttl:'伏龙子战（燕未还 + 荀杳杳 + 各派掌门）：打赢 / 打输',
+                kids:[
+                  { t:'note', ttl:'打赢 → 完美天佛窟，两位老者存活' },
+                  { t:'dead', ttl:'打输 → 两位老头战死，后续剧情断掉' }
+                ]},
+              { t:'fork', ttl:'迦摩三连战：必打，拿紫薇星图', kids:[ { t:'item', ttl:'紫薇星图 ＋ 恶鬼面具碎片' } ]},
+              { t:'fork', ttl:'清虚问你是否接任武当掌门：愿意 / 不愿意',
+                kids:[
+                  { t:'fork', ttl:'愿意 → 掌门线', kids:[ { t:'dead', ttl:'后续不能再重建天机宫' } ]},
+                  { t:'fork', ttl:'不愿意 → 非掌门线', kids:[ { t:'note', ttl:'可走归隐江湖 / 重建天机宫' } ]}
+                ]}
             ]},
-          { t:'fork', ttl:'出天佛窟：燕未还 + 荀杳杳 战伏龙子',
+          { t:'fork', ttl:'玉龙吟·峋谷关：岳父提出重建天机宫 答应 / 回绝',
+            desc:'前置：前面必须已回绝武当掌门，这里才有这个选项。',
             kids:[
-              { t:'fork', ttl:'打赢 → 清霄存活' },
-              { t:'fork', ttl:'打输 → 清霄上场受伤，后续"莫离苏醒 / 当年真相"剧情断掉' }
+              { t:'fork', ttl:'答应 → 天机宫主系列图鉴（需用乘黄之印 ＋ 紫薇星图）' },
+              { t:'fork', ttl:'回绝 → 归隐江湖' },
+              { t:'item', ttl:'离开峋谷关前：冷鹰 / 李元兴 / 燕未还 / 荀杳杳 / 吕仙儿 相继离队',
+                meta:'穿过白龟洞密道后无法返回中原，先把中原的事做完' }
             ]},
-          { t:'fork', ttl:'清虚问你是否接任武当掌门：愿意 / 不愿意',
+          { t:'fork', ttl:'玉龙吟·天山：与莫问决战',
             kids:[
-              { t:'fork', ttl:'愿意 → 掌门线', kids:[ { t:'dead', ttl:'后续不能再重建天机宫' } ]},
-              { t:'fork', ttl:'不愿意 → 非掌门线', kids:[ { t:'note', ttl:'可走归隐江湖 / 重建天机宫' } ]}
+              { t:'note', ttl:'莫问好感 ≥90 才存活；旧线同名一战但判定目标不同' },
+              { t:'item', ttl:'剑穗' }
             ]},
-          { t:'fork', ttl:'峋谷关岳父提出重建天机宫：答应 / 不答应',
+          { t:'fork', ttl:'玉龙吟·收尾：玄火教（商颂）→ 葬龙谷 → 珣谷关终战',
+            desc:'终战二连：第一战固定主角 + 欧阳雪 + 瑶姬 + 大师兄，第二战主角单挑赫连辅弼。',
             kids:[
-              { t:'fork', ttl:'答应 → 天机宫主系列结局' },
-              { t:'fork', ttl:'不答应 → 归隐江湖' }
+              { t:'item', ttl:'玄阳六合剑（叶飞战死时掉落）' },
+              { t:'end', ttl:'打完立即结算：武林盟主 / 武当宗师 / 天机宫主 / 归隐江湖 等新线结局' }
             ]}
         ]},
 
@@ -1209,10 +1354,13 @@ const TREE = {
 
   /* ================== I 结局 ================== */
   {
-    t:'stage', key:'I', no:'I', ttl:'结局判定树（20 个结局）', meta:'决战前务必手动存档',
+    t:'stage', key:'I', lane:'both', no:'I', ttl:'结局判定树（20 个结局）', meta:'决战前务必手动存档',
     kids:[
-      { t:'note', ttl:'旧主线 10 结局看"四女/莫问好感 + 是否掌门 + 决战输赢"；新主线 10 结局看"掌门 / 天机宫 / 元启·清霄死活"。' },
+      { t:'note', ttl:'两套主线的结局判定不通用：旧线看"女主 / 莫问好感 + 是否掌门"，新线看"掌门 / 天机宫 / 元启·清霄死活"。' },
 
+      { t:'fork', lane:'old', ttl:'【旧主线】决战天山之巅 → 10 个结局',
+        desc:'旧线终点就是天山：赢下后按"女主谁最高 + 是否掌门"分流，输了看莫问好感。',
+        kids:[
       { t:'fork', ttl:'① 决战天山：赢 / 输',
         kids:[
           { t:'fork', ttl:'输掉决战',
@@ -1244,7 +1392,11 @@ const TREE = {
                 kids:[ { t:'end', ttl:'漠北孤狼', meta:'独自远走' } ]}
             ]}
         ]},
+        ]},
 
+      { t:'fork', lane:'new', ttl:'【新主线】玉龙吟之后 → 10 个结局',
+        desc:'新线的终战就是玉龙吟（最后是叔叔赫连辅弼），打完全部结算；这 10 个结局只在新线出现。',
+        kids:[
       { t:'fork', ttl:'② 掌门判定（两把钥匙）',
         desc:'两把钥匙必须同时拿到，且回去找清虚复命。',
         kids:[
@@ -1279,6 +1431,7 @@ const TREE = {
         ]},
 
       { t:'note', ttl:'另有 武林盟主、群龙之首 两个结局可与其他结局同时获得，流程中无需专门规划。' }
+        ]}
 
     ]
   }
@@ -1287,9 +1440,54 @@ const TREE = {
 };
 
 /* =========================================================
+   把"旧/新主线"改成平级分叉：⚑ 分叉 → 旧主线路径 / 新主线路径（同一层并排）
+   ========================================================= */
+(function reshapeRoutes(){
+  const kids = TREE.kids;
+  const S = kids.find(k => k.key === 'S');
+  if (!S) return;
+
+  const routeOld = kids.find(k => k.key === 'G1');
+  const routeNew = kids.find(k => k.key === 'G');
+  const stageH   = kids.find(k => k.key === 'H');
+
+  const cond   = S.kids.find(k => k.t === 'main');
+  const extras = S.kids.filter(k => k !== cond);
+
+  const fork = {
+    t: 'fork', lane: 'both',
+    ttl: '⚑ 主线分叉：霹雳门「千机万发」',
+    meta: '两条主线在这里分开，左右同级',
+    desc: '不看对话选项，只看这条支线做完没有：做完转新线，没做留旧线。异种金蝎拿不拿、交给谁都不影响。',
+    kids: [
+      { t: 'fork', lane: 'both', ttl: '分叉判定 · 先看这里',
+        desc: '条件、锁定规则、唯一回退口和存档提醒。',
+        kids: extras },
+
+      { t: 'fork', lane: 'old', ttl: '旧主线路径',
+        desc: '不进霹雳门：旧南疆（无长生殿）→ 少林剑决 → 英雄大会 → 武林浩劫 → 玄火不灭 → 重返武当 → 决战天山之巅（莫问）。',
+        kids: routeOld ? [routeOld] : [] },
+
+      { t: 'fork', lane: 'new', ttl: '新主线路径',
+        desc: '做完千机万发：南疆风云 → 少林剑决 → 天佛窟 → 武当之事 → 玉龙吟终章（峋谷关 → 天山战莫问 → 玄火教 → 葬龙谷 → 赫连辅弼）→ 结局。',
+        kids: [routeNew, stageH].filter(Boolean) }
+    ]
+  };
+
+  const out = [];
+  kids.forEach(k => {
+    if (k === S) out.push(fork);
+    else if (k === routeOld || k === routeNew || k === stageH) return;
+    else out.push(k);
+  });
+  TREE.kids = out;
+})();
+
+/* =========================================================
    渲染
    ========================================================= */
 const ICON = { main:'主', side:'支', opt:'顺', fork:'叉', join:'队', item:'物', dead:'亡', note:'注', end:'终', stage:'段' };
+const LANETXT = { common:'共通', old:'旧主线', new:'新主线', both:'共通' };
 const LINECOLOR = { main:'#9aa1a4', side:'#89a683', opt:'#b5ab94', fork:'#d29385', join:'#8db0ca', item:'#cdae74', dead:'#de9187', end:'#b096c2', note:'#cfc6b2' };
 
 function esc(s){ return (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
@@ -1303,21 +1501,25 @@ const treeEl   = document.getElementById('tree');
 let zoom = 1, panX = 44, panY = 34;
 
 /* ---------------- 生成节点 ---------------- */
-function build(node, depth){
+function build(node, depth, parentLane){
   const t = node.t;
   const kids = node.kids || [];
   const hasKids = kids.length > 0;
+  const lane = node.lane || parentLane || 'common';
 
   const li = document.createElement('li');
   li.dataset.depth = depth;
   li.dataset.type = t;
+  li.dataset.lane = lane;
 
   const div = document.createElement('div');
-  div.className = 'node t-' + t + ((node.key_ || (t === 'stage' && node.key === 'E')) ? ' key' : '');
+  div.className = 'node t-' + t + ' lane-' + lane + ((node.key_ || (t === 'stage' && node.key === 'E')) ? ' key' : '');
   div.dataset.type = t;
+  div.dataset.lane = lane;
 
   if (t === 'stage'){
     div.innerHTML =
+      '<span class="lane-tag lt-' + lane + '">' + (LANETXT[lane] || '') + '</span>' +
       '<div class="n-head">' +
         '<span class="stage-no">' + esc(node.no || '') + '</span>' +
         '<div class="stage-body">' +
@@ -1351,7 +1553,7 @@ function build(node, depth){
 
   if (hasKids){
     const ul = document.createElement('ul');
-    kids.forEach(k => ul.appendChild(build(k, depth + 1)));
+    kids.forEach(k => ul.appendChild(build(k, depth + 1, lane)));
     li.appendChild(ul);
   }
   return li;
@@ -1564,26 +1766,40 @@ stageNodes.forEach(sn => {
 
 /* ---------------- 筛选 ---------------- */
 const chips = [...document.querySelectorAll('.chip')];
-let curFilter = 'all';
+let curType = 'all';
+let curLane = 'all';
 
 function applyFilter(){
-  const nodes = [...document.querySelectorAll('#tree .node')];
-  if (curFilter === 'all'){
-    nodes.forEach(n => n.classList.remove('dim'));
-    return;
-  }
-  nodes.forEach(n => {
-    const hit = n.classList.contains('t-' + curFilter) ||
-                n.classList.contains('t-stage') ||
-                n.classList.contains('t-note');
+  document.querySelectorAll('#tree .node').forEach(n => {
+    const ty = n.dataset.type;
+    const ln = n.dataset.lane || 'common';
+    let hit = true;
+
+    if (curType !== 'all'){
+      hit = (ty === curType || ty === 'stage' || ty === 'note');
+    }
+    if (hit && curLane !== 'all'){
+      hit = (ln === curLane || ln === 'common' || ln === 'both');
+    }
     n.classList.toggle('dim', !hit);
   });
 }
 
 chips.forEach(c => c.addEventListener('click', () => {
-  chips.forEach(x => x.classList.remove('on'));
-  c.classList.add('on');
-  curFilter = c.dataset.f;
+  if (c.dataset.lane){
+    const wasOn = c.classList.contains('on');
+    chips.filter(x => x.dataset.lane).forEach(x => x.classList.remove('on'));
+    if (!wasOn){ c.classList.add('on'); curLane = c.dataset.lane; }
+    else curLane = 'all';
+  } else {
+    chips.filter(x => !x.dataset.lane).forEach(x => x.classList.remove('on'));
+    c.classList.add('on');
+    curType = c.dataset.f;
+    if (curType === 'all'){
+      chips.filter(x => x.dataset.lane).forEach(x => x.classList.remove('on'));
+      curLane = 'all';
+    }
+  }
   applyFilter();
 }));
 
