@@ -4,7 +4,7 @@
 
 ![预览](assets/preview.png)
 
-适用版本：**烟尘回响 v1.23.x ＋ DLC《武家旧事》《碧海仙踪》**
+适用版本：原作 ＋ DLC《武家旧事》《碧海仙踪》**
 
 ---
 
@@ -68,42 +68,6 @@ python -m http.server 8000
 - 27 名可入队队友的触发条件、好感阈值、专属支线与结局影响
 - 一次性的不可逆决策（异种金蝎、白锦生死、陈麟熙好感、吕仙儿、程钰去留、白惟一存活等）
 
-## 部署到 GitHub Pages
-
-```bash
-git init
-git add .
-git commit -m "feat: 逸剑风云决树状时间线"
-git branch -M main
-git remote add origin https://github.com/<你的用户名>/<仓库名>.git
-git push -u origin main
-```
-
-推送后在仓库 **Settings → Pages** 里把 Source 设为 `Deploy from a branch`，分支选 `main`、目录选 `/ (root)`，保存后访问：
-
-```
-https://<你的用户名>.github.io/<仓库名>/
-```
-
-仓库根目录的 `.nojekyll` 会让 Pages 跳过 Jekyll 处理，静态资源按原样发布。
-
-## 自己改数据
-
-所有节点都在 `index.html` 里的 `const TREE = { ... }`，改完结构后节点、连线、左侧导航会自动重建。
-
-节点对象字段：
-
-```js
-{
-  t: 'main',            // 类型：stage/main/side/opt/fork/join/item/dead/note/end
-  ttl: '标题',
-  meta: '一句话说明',    // 可选
-  desc: '详细说明',      // 可选，卡片内自动截断，悬停看全文
-  kids: [ /* 子节点，结构相同 */ ]
-}
-```
-
-类型与图标对应：`主 / 支 / 顺 / 叉 / 队 / 物 / 亡 / 注 / 终 / 段`。
 
 ## 声明
 
